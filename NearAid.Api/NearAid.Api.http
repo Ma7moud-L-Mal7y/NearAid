@@ -1,0 +1,11 @@
+@NearAid.Api_HostAddress = http://localhost:5187
+
+GET {{NearAid.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{NearAid.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
