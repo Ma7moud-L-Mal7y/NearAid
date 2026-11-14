@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:NearAid.Resources.Strings"
+             x:Class="NearAid.Views.HelpPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#FF6B6B">
+    <!-- BindingContext = NearAid.ViewModels.HelpViewModel (set in the .cs later).
+         Bindings: CanRequest, IsBystanderMode, IsMedicMode,
+         RequestMedicCommand, ShowBystanderCommand, ShowMedicCommand. -->
+
+    <ContentPage.Resources>
+        <Color x:Key="Crimson">#990033</Color>
+        <Color x:Key="ModeInactive">#D9D9D4</Color>
+
+        <!-- Bystander / Medic switch buttons: grey when inactive, white when selected -->
+        <Style x:Key="ModeButton" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{StaticResource ModeInactive}" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="HeightRequest" Value="56" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Border BackgroundColor="White"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 40,40,0,0"
+            Margin="0,24,0,0">
+        <Grid RowDefinitions="*,Auto" Padding="24,0,24,24">
+
+            <!-- Main action: big Request Medic circle -->
+            <Button Grid.Row="0"
+                    Text="{x:Static res:AppResources.Help_RequestMedic}"
+                    Command="{Binding RequestMedicCommand}"
+                    IsEnabled="{Binding CanRequest}"
+                    BackgroundColor="{StaticResource Crimson}"
+                    TextColor="White"
+                    FontSize="40"
+                    FontAttributes="Bold"
+                    WidthRequest="300"
+                    HeightRequest="300"
+                    CornerRadius="150"
+                    Padding="24"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    SemanticProperties.Hint="{x:Static res:AppResources.Help_RequestHint}" />
+
+            <!-- Bystander / Medic switch -->
+            <Border Grid.Row="1"
+                    BackgroundColor="{StaticResource Crimson}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 28"
+                    HeightRequest="56"
+                    Margin="0,0,0,8">
+                <Grid ColumnDefinitions="*,2,*">
+                    <Button Grid.Column="0"
+                            Text="{x:Static res:AppResources.Help_Bystander}"
+                            Style="{StaticResource ModeButton}"
+                            Command="{Binding ShowBystanderCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsBystanderMode}" Value="True">
+                                <Setter Property="TextColor" Value="White" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+
+                    <BoxView Grid.Column="1" Color="White" WidthRequest="2" />
+
+                    <Button Grid.Column="2"
+                            Text="{x:Static res:AppResources.Help_Medic}"
+                            Style="{StaticResource ModeButton}"
+                            Command="{Binding ShowMedicCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsMedicMode}" Value="True">
+                                <Setter Property="TextColor" Value="White" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</ContentPage>

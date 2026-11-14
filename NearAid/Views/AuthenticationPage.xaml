@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:NearAid.Resources.Strings"
+             x:Class="NearAid.Views.AuthenticationPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#FF6B6B">
+    <!-- BindingContext = NearAid.ViewModels.AuthenticationViewModel (set in the .cs later).
+         Bindings: CanSubmit, IsBusy, HasError, ErrorMessage,
+         CloseCommand, ScanIdCommand, AddCertificationsCommand,
+         StartSkillTestCommand, SubmitCommand. -->
+
+    <ContentPage.Resources>
+        <Color x:Key="CoralText">#D94550</Color>
+        <Color x:Key="Crimson">#990033</Color>
+
+        <Style x:Key="RowBorder" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="Stroke" Value="Black" />
+            <Setter Property="StrokeThickness" Value="1.5" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+            <Setter Property="HeightRequest" Value="72" />
+        </Style>
+        <Style x:Key="RowIcon" TargetType="Image">
+            <Setter Property="WidthRequest" Value="40" />
+            <Setter Property="HeightRequest" Value="40" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+        </Style>
+        <Style x:Key="RowLabel" TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource Crimson}" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <!-- Transparent button laid over a row so the whole row is one 48dp+ tap target for TalkBack -->
+        <Style x:Key="RowTapArea" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="16" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Border BackgroundColor="White"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 40,40,0,0"
+            Margin="0,56,0,0">
+        <ScrollView>
+            <VerticalStackLayout Padding="28,16,28,32" Spacing="16">
+
+                <Button Text="✕"
+                        WidthRequest="48" HeightRequest="48" CornerRadius="24" Padding="0"
+                        FontSize="20" TextColor="White"
+                        BackgroundColor="{StaticResource CoralText}"
+                        HorizontalOptions="End"
+                        Command="{Binding CloseCommand}"
+                        SemanticProperties.Description="{x:Static res:AppResources.Common_Close}" />
+
+                <Label Text="{x:Static res:AppResources.Auth_Title}"
+                       FontSize="40" FontAttributes="Bold"
+                       TextColor="{StaticResource CoralText}"
+                       SemanticProperties.HeadingLevel="Level1" />
+
+                <Image Source="ic_check_circle.png"
+                       HeightRequest="200"
+                       HorizontalOptions="Center"
+                       Margin="0,16"
+                       AutomationProperties.IsInAccessibleTree="False" />
+
+                <!-- Scan ID -->
+                <Border Style="{StaticResource RowBorder}">
+                    <Grid ColumnDefinitions="56,*" Padding="16,0" ColumnSpacing="8">
+                        <Image Source="ic_id_card.png" Style="{StaticResource RowIcon}" />
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.Auth_ScanId}"
+                               Style="{StaticResource RowLabel}" />
+                        <Button Grid.ColumnSpan="2"
+                                Style="{StaticResource RowTapArea}"
+                                Command="{Binding ScanIdCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.Auth_ScanId}" />
+                    </Grid>
+                </Border>
+
+                <!-- Certifications -->
+                <Border Style="{StaticResource RowBorder}">
+                    <Grid ColumnDefinitions="56,*,Auto" Padding="16,0" ColumnSpacing="8">
+                        <Image Source="ic_certificate.png" Style="{StaticResource RowIcon}" />
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.Auth_Certifications}"
+                               Style="{StaticResource RowLabel}" />
+                        <Border Grid.Column="2" WidthRequest="40" HeightRequest="40"
+                                BackgroundColor="{StaticResource Crimson}" StrokeThickness="0"
+                                StrokeShape="RoundRectangle 20" VerticalOptions="Center"
+                                AutomationProperties.IsInAccessibleTree="False">
+                            <Label Text="+" TextColor="White" FontSize="26"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <Button Grid.ColumnSpan="3"
+                                Style="{StaticResource RowTapArea}"
+                                Command="{Binding AddCertificationsCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.Auth_Certifications}" />
+                    </Grid>
+                </Border>
+
+                <!-- Skill test -->
+                <Border Style="{StaticResource RowBorder}">
+                    <Grid ColumnDefinitions="56,*,Auto" Padding="16,0" ColumnSpacing="8">
+                        <Image Source="ic_skill_test.png" Style="{StaticResource RowIcon}" />
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.Auth_SkillTest}"
+                               Style="{StaticResource RowLabel}" />
+                        <Border Grid.Column="2" WidthRequest="40" HeightRequest="40"
+                                BackgroundColor="{StaticResource Crimson}" StrokeThickness="0"
+                                StrokeShape="RoundRectangle 20" VerticalOptions="Center"
+                                AutomationProperties.IsInAccessibleTree="False">
+                            <Label Text="+" TextColor="White" FontSize="26"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <Button Grid.ColumnSpan="3"
+                                Style="{StaticResource RowTapArea}"
+                                Command="{Binding StartSkillTestCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.Auth_SkillTest}" />
+                    </Grid>
+                </Border>
+
+                <Label Text="{Binding ErrorMessage}"
+                       IsVisible="{Binding HasError}"
+                       TextColor="#D32F2F" FontSize="16"
+                       HorizontalTextAlignment="Center" />
+
+                <Button Text="{x:Static res:AppResources.Auth_Submit}"
+                        BackgroundColor="{StaticResource Crimson}"
+                        TextColor="White" FontSize="20" FontAttributes="Bold"
+                        CornerRadius="16" HeightRequest="60" Margin="0,16,0,0"
+                        Command="{Binding SubmitCommand}"
+                        IsEnabled="{Binding CanSubmit}" />
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   Color="{StaticResource Crimson}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Border>
+</ContentPage>
