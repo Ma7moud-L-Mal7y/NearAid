@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:NearAid.Resources.Strings"
+             x:Class="NearAid.Views.ProfilePage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#FF6B6B">
+    <!-- BindingContext = NearAid.ViewModels.ProfileViewModel (set in the .cs).
+         Bindings: Initial, IsAvailable, HasAvailableUntil, AvailableUntilText,
+         GoBackCommand, OpenSettingsCommand, OpenAccessibilityCommand, AddCertificationCommand. -->
+
+    <ContentPage.Resources>
+        <Color x:Key="CoralText">#D94550</Color>
+        <Color x:Key="Crimson">#990033</Color>
+        <Color x:Key="CardGray">#D6D1D1</Color>
+        <Color x:Key="AvatarPink">#B8506E</Color>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{StaticResource CardGray}" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 28" />
+            <Setter Property="Padding" Value="20,16" />
+        </Style>
+        <Style x:Key="CardTitle" TargetType="Label">
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{StaticResource CoralText}" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="CardRowLabel" TargetType="Label">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{StaticResource Crimson}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="PlusButton" TargetType="Button">
+            <Setter Property="Text" Value="+" />
+            <Setter Property="WidthRequest" Value="48" />
+            <Setter Property="HeightRequest" Value="48" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="BackgroundColor" Value="{StaticResource Crimson}" />
+        </Style>
+        <Style x:Key="TextAction" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{StaticResource Crimson}" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="MinimumHeightRequest" Value="48" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Border BackgroundColor="White"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 40,40,0,0"
+            Margin="0,24,0,0">
+        <Grid RowDefinitions="Auto,*" Padding="20,24,20,0" RowSpacing="16">
+
+            <!-- Header: title + back to the map -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,56" ColumnSpacing="12">
+                <Label Text="{x:Static res:AppResources.Medic_Title}"
+                       FontSize="28" FontAttributes="Bold"
+                       TextColor="{StaticResource CoralText}"
+                       VerticalOptions="Center"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Button Grid.Column="1"
+                        Text="›"
+                        WidthRequest="56" HeightRequest="56" CornerRadius="28" Padding="0"
+                        FontSize="30" TextColor="White"
+                        BackgroundColor="{StaticResource CoralText}"
+                        Command="{Binding GoBackCommand}"
+                        SemanticProperties.Description="{x:Static res:AppResources.Profile_Back}" />
+            </Grid>
+
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Spacing="16" Padding="0,0,0,24">
+
+                    <!-- Your profile -->
+                    <Border Style="{StaticResource Card}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                            <Border WidthRequest="88" HeightRequest="88"
+                                    BackgroundColor="{StaticResource AvatarPink}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 44"
+                                    AutomationProperties.IsInAccessibleTree="False">
+                                <Label Text="{Binding Initial}" TextColor="White" FontSize="44"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <Label Text="{x:Static res:AppResources.Profile_Title}"
+                                       FontSize="30" FontAttributes="Bold"
+                                       TextColor="{StaticResource CoralText}" />
+                                <HorizontalStackLayout Spacing="8">
+                                    <Button Text="{x:Static res:AppResources.Profile_Settings}"
+                                            Style="{StaticResource TextAction}"
+                                            Command="{Binding OpenSettingsCommand}" />
+                                    <Button Text="{x:Static res:AppResources.Profile_Accessibility}"
+                                            Style="{StaticResource TextAction}"
+                                            Command="{Binding OpenAccessibilityCommand}" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <!-- Availability -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <Label Text="{x:Static res:AppResources.Profile_Available}"
+                                       FontSize="26" FontAttributes="Bold"
+                                       TextColor="{StaticResource CoralText}"
+                                       VerticalOptions="Center" />
+                                <Switch Grid.Column="1"
+                                        IsToggled="{Binding IsAvailable}"
+                                        OnColor="{StaticResource Crimson}"
+                                        ThumbColor="White"
+                                        VerticalOptions="Center"
+                                        SemanticProperties.Description="{x:Static res:AppResources.Profile_Available}" />
+                            </Grid>
+                            <!-- Availability lasts only the current hour: show until when. Hidden until the ViewModel sets it. -->
+                            <Label Text="{Binding AvailableUntilText}"
+                                   IsVisible="{Binding HasAvailableUntil}"
+                                   Style="{StaticResource CardRowLabel}"
+                                   FontSize="18" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Add certifications (Skill 1 / Skill 2 are placeholders from the sketch) -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:AppResources.Profile_AddCertifications}"
+                                   Style="{StaticResource CardTitle}"
+                                   SemanticProperties.HeadingLevel="Level2" />
+                            <HorizontalStackLayout Spacing="12">
+                                <Label Text="{x:Static res:AppResources.Profile_Skill1}"
+                                       Style="{StaticResource CardRowLabel}" />
+                                <Button Style="{StaticResource PlusButton}"
+                                        Command="{Binding AddCertificationCommand}"
+                                        SemanticProperties.Description="{x:Static res:AppResources.Profile_Skill1}" />
+                            </HorizontalStackLayout>
+                            <BoxView HeightRequest="3" Color="{StaticResource Crimson}" />
+                            <HorizontalStackLayout Spacing="12">
+                                <Label Text="{x:Static res:AppResources.Profile_Skill2}"
+                                       Style="{StaticResource CardRowLabel}" />
+                                <Button Style="{StaticResource PlusButton}"
+                                        Command="{Binding AddCertificationCommand}"
+                                        SemanticProperties.Description="{x:Static res:AppResources.Profile_Skill2}" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Past alerts (placeholder rows; becomes a BindableLayout over real alerts later) -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:AppResources.Profile_PastAlerts}"
+                                   Style="{StaticResource CardTitle}"
+                                   SemanticProperties.HeadingLevel="Level2" />
+                            <Label Text="{x:Static res:AppResources.Profile_Emergency1}"
+                                   Style="{StaticResource CardRowLabel}" />
+                            <BoxView HeightRequest="3" Color="{StaticResource Crimson}" />
+                            <Label Text="{x:Static res:AppResources.Profile_Emergency2}"
+                                   Style="{StaticResource CardRowLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Border>
+</ContentPage>

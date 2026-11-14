@@ -1,0 +1,71 @@
+using System.Globalization;
+using System.Resources;
+
+namespace NearAid.Resources.Strings;
+
+/// <summary>
+/// Hand-written accessor for AppResources.resx / AppResources.ar.resx.
+/// Every key in the .resx needs one property here (same name), so XAML can use
+/// {x:Static res:AppResources.KeyName}.
+/// Assumes the project's RootNamespace is "NearAid" (the .resx lives in Resources/Strings).
+/// </summary>
+public static class AppResources
+{
+    private static readonly ResourceManager Manager =
+        new("NearAid.Resources.Strings.AppResources", typeof(AppResources).Assembly);
+
+    private static string Get(string key) =>
+        Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+
+    public static string Common_Close => Get(nameof(Common_Close));
+
+    public static string Field_Phone => Get(nameof(Field_Phone));
+    public static string Field_Name => Get(nameof(Field_Name));
+    public static string Field_Email => Get(nameof(Field_Email));
+    public static string Field_EmailOrPhone => Get(nameof(Field_EmailOrPhone));
+    public static string Field_Password => Get(nameof(Field_Password));
+    public static string Field_DateOfBirth => Get(nameof(Field_DateOfBirth));
+
+    public static string SignUp_Title => Get(nameof(SignUp_Title));
+    public static string SignUp_AlreadyRegistered => Get(nameof(SignUp_AlreadyRegistered));
+    public static string SignUp_SignInLink => Get(nameof(SignUp_SignInLink));
+    public static string SignUp_Submit => Get(nameof(SignUp_Submit));
+
+    public static string SignIn_Title => Get(nameof(SignIn_Title));
+    public static string SignIn_NoAccount => Get(nameof(SignIn_NoAccount));
+    public static string SignIn_SignUpLink => Get(nameof(SignIn_SignUpLink));
+    public static string SignIn_Submit => Get(nameof(SignIn_Submit));
+
+    public static string Auth_Title => Get(nameof(Auth_Title));
+    public static string Auth_ScanId => Get(nameof(Auth_ScanId));
+    public static string Auth_Certifications => Get(nameof(Auth_Certifications));
+    public static string Auth_SkillTest => Get(nameof(Auth_SkillTest));
+    public static string Auth_Submit => Get(nameof(Auth_Submit));
+
+    public static string Help_RequestMedic => Get(nameof(Help_RequestMedic));
+    public static string Help_RequestHint => Get(nameof(Help_RequestHint));
+    public static string Help_Bystander => Get(nameof(Help_Bystander));
+    public static string Help_Medic => Get(nameof(Help_Medic));
+
+    public static string Medic_Title => Get(nameof(Medic_Title));
+    public static string Medic_ProfileDescription => Get(nameof(Medic_ProfileDescription));
+    public static string Medic_MapPlaceholder => Get(nameof(Medic_MapPlaceholder));
+
+    public static string Alert_Title => Get(nameof(Alert_Title));
+    public static string Alert_Distance => Get(nameof(Alert_Distance));
+    public static string Alert_EstimatedTime => Get(nameof(Alert_EstimatedTime));
+    public static string Alert_Accept => Get(nameof(Alert_Accept));
+    public static string Alert_Decline => Get(nameof(Alert_Decline));
+
+    public static string Profile_Back => Get(nameof(Profile_Back));
+    public static string Profile_Title => Get(nameof(Profile_Title));
+    public static string Profile_Settings => Get(nameof(Profile_Settings));
+    public static string Profile_Accessibility => Get(nameof(Profile_Accessibility));
+    public static string Profile_Available => Get(nameof(Profile_Available));
+    public static string Profile_AddCertifications => Get(nameof(Profile_AddCertifications));
+    public static string Profile_Skill1 => Get(nameof(Profile_Skill1));
+    public static string Profile_Skill2 => Get(nameof(Profile_Skill2));
+    public static string Profile_PastAlerts => Get(nameof(Profile_PastAlerts));
+    public static string Profile_Emergency1 => Get(nameof(Profile_Emergency1));
+    public static string Profile_Emergency2 => Get(nameof(Profile_Emergency2));
+}

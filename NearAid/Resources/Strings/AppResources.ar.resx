@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="Common_Close" xml:space="preserve"><value>إغلاق</value></data>
+
+  <data name="Field_Phone" xml:space="preserve"><value>رقم الهاتف</value></data>
+  <data name="Field_Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Field_Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Field_EmailOrPhone" xml:space="preserve"><value>البريد الإلكتروني أو رقم الهاتف</value></data>
+  <data name="Field_Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Field_DateOfBirth" xml:space="preserve"><value>تاريخ الميلاد</value></data>
+
+  <data name="SignUp_Title" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="SignUp_AlreadyRegistered" xml:space="preserve"><value>لديك حساب بالفعل؟</value></data>
+  <data name="SignUp_SignInLink" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="SignUp_Submit" xml:space="preserve"><value>إنشاء الحساب</value></data>
+
+  <data name="SignIn_Title" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="SignIn_NoAccount" xml:space="preserve"><value>مستخدم جديد؟</value></data>
+  <data name="SignIn_SignUpLink" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="SignIn_Submit" xml:space="preserve"><value>تسجيل الدخول</value></data>
+
+  <data name="Auth_Title" xml:space="preserve"><value>التحقق من الهوية</value></data>
+  <data name="Auth_ScanId" xml:space="preserve"><value>مسح الهوية</value></data>
+  <data name="Auth_Certifications" xml:space="preserve"><value>الشهادات</value></data>
+  <data name="Auth_SkillTest" xml:space="preserve"><value>اختبار المهارات</value></data>
+  <data name="Auth_Submit" xml:space="preserve"><value>إرسال للمراجعة</value></data>
+
+  <data name="Help_RequestMedic" xml:space="preserve"><value>اطلب مسعفاً</value></data>
+  <data name="Help_RequestHint" xml:space="preserve"><value>سيتم تنبيه المسعفين المتحققين القريبين منك</value></data>
+  <data name="Help_Bystander" xml:space="preserve"><value>مُبلّغ</value></data>
+  <data name="Help_Medic" xml:space="preserve"><value>مسعف</value></data>
+
+  <data name="Medic_Title" xml:space="preserve"><value>هل أنت مستعد لإنقاذ الأرواح؟</value></data>
+  <data name="Medic_ProfileDescription" xml:space="preserve"><value>الملف الشخصي</value></data>
+  <data name="Medic_MapPlaceholder" xml:space="preserve"><value>الخريطة هنا</value></data>
+
+  <data name="Alert_Title" xml:space="preserve"><value>تنبيه قادم</value></data>
+  <data name="Alert_Distance" xml:space="preserve"><value>المسافة:</value></data>
+  <data name="Alert_EstimatedTime" xml:space="preserve"><value>الوقت المتوقع:</value></data>
+  <data name="Alert_Accept" xml:space="preserve"><value>قبول</value></data>
+  <data name="Alert_Decline" xml:space="preserve"><value>رفض</value></data>
+
+  <data name="Profile_Back" xml:space="preserve"><value>العودة إلى الخريطة</value></data>
+  <data name="Profile_Title" xml:space="preserve"><value>ملفك الشخصي</value></data>
+  <data name="Profile_Settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Profile_Accessibility" xml:space="preserve"><value>سهولة الوصول</value></data>
+  <data name="Profile_Available" xml:space="preserve"><value>هل أنت متاح؟</value></data>
+  <data name="Profile_AddCertifications" xml:space="preserve"><value>إضافة شهادات</value></data>
+  <data name="Profile_Skill1" xml:space="preserve"><value>مهارة 1</value></data>
+  <data name="Profile_Skill2" xml:space="preserve"><value>مهارة 2</value></data>
+  <data name="Profile_PastAlerts" xml:space="preserve"><value>التنبيهات السابقة</value></data>
+  <data name="Profile_Emergency1" xml:space="preserve"><value>حالة طارئة 1</value></data>
+  <data name="Profile_Emergency2" xml:space="preserve"><value>حالة طارئة 2</value></data>
+</root>
