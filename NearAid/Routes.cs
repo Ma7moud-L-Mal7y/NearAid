@@ -8,4 +8,6 @@ public static class Routes
     public const string SignIn = "SignInPage";
     public const string Authentication = "AuthenticationPage";
     public const string Profile = "ProfilePage";
+    public const string RequesterStatus = "RequesterStatusPage";
+    public const string MedicStatus = "MedicStatusPage";
 }

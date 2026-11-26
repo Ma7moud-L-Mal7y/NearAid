@@ -68,4 +68,25 @@ public static class AppResources
     public static string Profile_PastAlerts => Get(nameof(Profile_PastAlerts));
     public static string Profile_Emergency1 => Get(nameof(Profile_Emergency1));
     public static string Profile_Emergency2 => Get(nameof(Profile_Emergency2));
+    public static string Profile_AvailableUntil => Get(nameof(Profile_AvailableUntil));
+
+    // Module C – Emergency alert lifecycle status strings
+    public static string Status_CallAmbulanceNotice => Get(nameof(Status_CallAmbulanceNotice));
+    public static string Status_CallAmbulance => Get(nameof(Status_CallAmbulance));
+    public static string Status_Searching => Get(nameof(Status_Searching));
+    public static string Status_SearchingDetail => Get(nameof(Status_SearchingDetail));
+    public static string Status_Accepted => Get(nameof(Status_Accepted));
+    public static string Status_AcceptedDetail => Get(nameof(Status_AcceptedDetail));
+    public static string Status_EnRoute => Get(nameof(Status_EnRoute));
+    public static string Status_EnRouteDetail => Get(nameof(Status_EnRouteDetail));
+    public static string Status_Arrived => Get(nameof(Status_Arrived));
+    public static string Status_ArrivedDetail => Get(nameof(Status_ArrivedDetail));
+    public static string Status_Cancel => Get(nameof(Status_Cancel));
+    public static string Status_FalseAlarm => Get(nameof(Status_FalseAlarm));
+
+    public static string MedicStatus_Title => Get(nameof(MedicStatus_Title));
+    public static string MedicStatus_Accepted => Get(nameof(MedicStatus_Accepted));
+    public static string MedicStatus_EnRoute => Get(nameof(MedicStatus_EnRoute));
+    public static string MedicStatus_Arrived => Get(nameof(MedicStatus_Arrived));
+    public static string MedicStatus_Close => Get(nameof(MedicStatus_Close));
 }

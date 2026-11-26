@@ -56,4 +56,24 @@
   <data name="Profile_PastAlerts" xml:space="preserve"><value>Past alerts</value></data>
   <data name="Profile_Emergency1" xml:space="preserve"><value>Emergency 1</value></data>
   <data name="Profile_Emergency2" xml:space="preserve"><value>Emergency 2</value></data>
+  <data name="Profile_AvailableUntil" xml:space="preserve"><value>Available until {0}</value></data>
+
+  <data name="Status_CallAmbulanceNotice" xml:space="preserve"><value>Always call an ambulance first!</value></data>
+  <data name="Status_CallAmbulance" xml:space="preserve"><value>Call ambulance</value></data>
+  <data name="Status_Searching" xml:space="preserve"><value>Searching for medics…</value></data>
+  <data name="Status_SearchingDetail" xml:space="preserve"><value>Looking for verified medics near you</value></data>
+  <data name="Status_Accepted" xml:space="preserve"><value>Medic found!</value></data>
+  <data name="Status_AcceptedDetail" xml:space="preserve"><value>{0} has accepted your alert</value></data>
+  <data name="Status_EnRoute" xml:space="preserve"><value>En route</value></data>
+  <data name="Status_EnRouteDetail" xml:space="preserve"><value>{0} is on the way</value></data>
+  <data name="Status_Arrived" xml:space="preserve"><value>Medic arrived</value></data>
+  <data name="Status_ArrivedDetail" xml:space="preserve"><value>Help is here</value></data>
+  <data name="Status_Cancel" xml:space="preserve"><value>Cancel alert</value></data>
+  <data name="Status_FalseAlarm" xml:space="preserve"><value>Report false alarm</value></data>
+
+  <data name="MedicStatus_Title" xml:space="preserve"><value>Alert accepted</value></data>
+  <data name="MedicStatus_Accepted" xml:space="preserve"><value>Head to the requester</value></data>
+  <data name="MedicStatus_EnRoute" xml:space="preserve"><value>I'm on my way</value></data>
+  <data name="MedicStatus_Arrived" xml:space="preserve"><value>I've arrived</value></data>
+  <data name="MedicStatus_Close" xml:space="preserve"><value>Close alert</value></data>
 </root>

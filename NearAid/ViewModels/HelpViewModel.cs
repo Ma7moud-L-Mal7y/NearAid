@@ -22,9 +22,11 @@ public partial class HelpViewModel : ObservableObject
     private bool _canRequest = true;
 
     [RelayCommand]
-    private void RequestMedic()
+    private async Task RequestMedic()
     {
-        // TODO: create the alert (Module C). Nothing happens yet.
+        // Module C: navigate to the requester status page (the alert lifecycle begins).
+        // TODO: call the API to create the alert before navigating.
+        await _navigation.GoToAsync(Routes.RequesterStatus);
     }
 
     [RelayCommand]

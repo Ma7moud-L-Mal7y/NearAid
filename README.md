@@ -33,16 +33,18 @@ Dependencies point **downward only**: Views -> ViewModels -> Services -> Data (c
 - [x] MAUI Android project created (`NearAid/`)
 - [x] `NearAid.Api` project created
 - [x] `docker-compose.yml` exists
-- [x] `HelpPage` created
+- [x] `HelpPage`, `MedicViewPage`, `SignUpPage`, `SignInPage`, `AuthenticationPage`, `ProfilePage` created
 - [x] Research: availability models, Android background-execution limits
 - [x] Personas, requirements, sketches (check-in, availability states, settings)
 - [x] Hourly notification spike on a real device
+- [x] `[C]` SignalR hello-world hub (`NearAid.Api/Hubs/AlertHub.cs` mapped at `/hubs/alert`)
+- [x] `[C]` Status screen sketches & ViewModels (`RequesterStatusPage`, `MedicStatusPage`) + DI & navigation wiring
 
 ## Step 1: Repo setup
 
-- [ ] `[B]` Move `Views/` into the MAUI project: `git mv Views NearAid/Views`, fix namespace to `NearAid.Views`
+- [x] `[B]` Move `Views/` into the MAUI project: `git mv Views NearAid/Views`, fix namespace to `NearAid.Views`
 - [ ] `[B]` Delete default `MainPage`, make `HelpPage` the first `TabBar` item in `AppShell.xaml`
-- [ ] `[B]` One root `.gitignore`, run `git status` and confirm no `bin/`, `obj/`, `.vs/`
+- [x] `[B]` One root `.gitignore`, run `git status` and confirm no `bin/`, `obj/`, `.vs/`
 - [ ] `[B]` Create `NearAid.Shared` and `NearAid.Tests`, add to `NearAid.slnx`, add project references
 - [ ] `[B]` Add `README.md` (this file), PR template, and `docs/` folders
 - [ ] `[B]` Protect `main` (PRs only), agree branch naming (`a/...`, `b/...`, `c/...`)
@@ -59,9 +61,9 @@ Dependencies point **downward only**: Views -> ViewModels -> Services -> Data (c
 ## Step 3: Backend foundation
 
 - [ ] `[C]` `docker compose up` gives a working PostgreSQL + PostGIS
-- [ ] `[C]` Add EF Core, Npgsql, NetTopologySuite packages to `NearAid.Api`
+- [x] `[C]` Add EF Core, Npgsql, NetTopologySuite packages to `NearAid.Api`
 - [ ] `[C]` `AppDbContext` + entities (user, medic profile, document, device token, medic location)
-- [ ] `[C]` First migration applied on a clean database
+- [x] `[C]` First migration applied on a clean database (`20261113165451_InitialCreate`)
 - [ ] `[C]` ASP.NET Core Identity + roles: requester / medic / admin
 - [ ] `[C]` Register and login endpoints, token sessions, hashed passwords
 - [ ] `[C]` Secrets moved to user-secrets (connection string, JWT key)
@@ -101,8 +103,8 @@ Dependencies point **downward only**: Views -> ViewModels -> Services -> Data (c
 
 ## Step 7: Localization and accessibility basics
 
-- [ ] `[B]` English + Arabic resource files and RTL foundation
-- [ ] `[All]` New screens use resource strings only (no hard-coded text)
+- [x] `[B]` English + Arabic resource files (`AppResources.resx` / `AppResources.ar.resx`) and RTL foundation
+- [x] `[All]` New screens use resource strings only (no hard-coded text)
 - [ ] `[All]` Touch targets, contrast, font scaling checked per screen (WCAG 2.2)
 
 ## Step 8: Alert flow
