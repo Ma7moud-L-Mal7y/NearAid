@@ -46,9 +46,12 @@ public partial class MedicViewViewModel : ObservableObject
     private Task ShowMedic() => _navigation.GoToAsync($"//{Routes.MedicView}");
 
     [RelayCommand]
-    private void AcceptAlert()
+    private async Task AcceptAlert()
     {
+        // Module C: navigate to the medic status page after accepting.
         // TODO: first-accept-wins call to the API; then reveal the requester's location.
+        HasAlert = false;
+        await _navigation.GoToAsync(Routes.MedicStatus);
     }
 
     [RelayCommand]

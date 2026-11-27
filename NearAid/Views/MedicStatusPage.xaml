@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:NearAid.Resources.Strings"
+             xmlns:conv="clr-namespace:NearAid.Converters"
+             x:Class="NearAid.Views.MedicStatusPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#FF6B6B">
+    <!-- BindingContext = NearAid.ViewModels.MedicStatusViewModel (set in .cs).
+         Bindings: StatusText, DistanceText, IsEnRoute, HasArrived,
+         MarkEnRouteCommand, MarkArrivedCommand, CloseAlertCommand. -->
+
+    <ContentPage.Resources>
+        <Color x:Key="CoralText">#D94550</Color>
+        <Color x:Key="Crimson">#990033</Color>
+        <Color x:Key="CardGray">#D6D1D1</Color>
+        <Color x:Key="SuccessGreen">#2E7D32</Color>
+        <conv:InvertBoolConverter x:Key="InvertBool" />
+    </ContentPage.Resources>
+
+    <Border BackgroundColor="White"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 40,40,0,0"
+            Margin="0,24,0,0">
+        <Grid RowDefinitions="Auto,*,Auto" Padding="24" RowSpacing="20">
+
+            <!-- Header -->
+            <Label Grid.Row="0"
+                   Text="{x:Static res:AppResources.MedicStatus_Title}"
+                   FontSize="32" FontAttributes="Bold"
+                   TextColor="{StaticResource CoralText}"
+                   HorizontalTextAlignment="Center"
+                   SemanticProperties.HeadingLevel="Level1" />
+
+            <!-- Map + info -->
+            <VerticalStackLayout Grid.Row="1" Spacing="20" VerticalOptions="Center">
+
+                <!-- Map placeholder – shows route to the requester -->
+                <Border BackgroundColor="#E8E4DC"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 24"
+                        HeightRequest="260"
+                        AutomationProperties.IsInAccessibleTree="False">
+                    <Label Text="{x:Static res:AppResources.Medic_MapPlaceholder}"
+                           TextColor="{StaticResource Crimson}"
+                           FontSize="18"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+
+                <!-- Distance & status info -->
+                <Border BackgroundColor="{StaticResource CardGray}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="16,12">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding StatusText}"
+                               FontSize="22" FontAttributes="Bold"
+                               TextColor="{StaticResource Crimson}"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding DistanceText}"
+                               FontSize="18"
+                               TextColor="{StaticResource Crimson}"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Arrived checkmark -->
+                <Label Text="✓"
+                       IsVisible="{Binding HasArrived}"
+                       FontSize="64" TextColor="{StaticResource SuccessGreen}"
+                       HorizontalOptions="Center"
+                       AutomationProperties.IsInAccessibleTree="False" />
+            </VerticalStackLayout>
+
+            <!-- Action buttons -->
+            <VerticalStackLayout Grid.Row="2" Spacing="12">
+
+                <!-- Mark en route (visible after accepting, before marking arrived) -->
+                <Button Text="{x:Static res:AppResources.MedicStatus_EnRoute}"
+                        BackgroundColor="{StaticResource Crimson}"
+                        TextColor="White" FontSize="20" FontAttributes="Bold"
+                        CornerRadius="16" HeightRequest="56"
+                        IsVisible="{Binding IsEnRoute, Converter={StaticResource InvertBool}}"
+                        Command="{Binding MarkEnRouteCommand}" />
+
+                <!-- Mark arrived -->
+                <Button Text="{x:Static res:AppResources.MedicStatus_Arrived}"
+                        BackgroundColor="{StaticResource Crimson}"
+                        TextColor="White" FontSize="20" FontAttributes="Bold"
+                        CornerRadius="16" HeightRequest="56"
+                        IsVisible="{Binding IsEnRoute}"
+                        Command="{Binding MarkArrivedCommand}" />
+
+                <!-- Close (after arriving) -->
+                <Button Text="{x:Static res:AppResources.MedicStatus_Close}"
+                        BackgroundColor="{StaticResource CardGray}"
+                        TextColor="{StaticResource Crimson}"
+                        FontSize="20" FontAttributes="Bold"
+                        CornerRadius="16" HeightRequest="56"
+                        IsVisible="{Binding HasArrived}"
+                        Command="{Binding CloseAlertCommand}" />
+            </VerticalStackLayout>
+        </Grid>
+    </Border>
+</ContentPage>

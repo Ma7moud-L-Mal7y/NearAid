@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:NearAid.Resources.Strings"
+             x:Class="NearAid.Views.RequesterStatusPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#FF6B6B">
+    <!-- BindingContext = NearAid.ViewModels.RequesterStatusViewModel (set in .cs).
+         Bindings: StatusText, StatusDetail, IsWaiting, IsMedicOnWay, HasArrived,
+         CallAmbulanceCommand, CancelAlertCommand, ReportFalseAlarmCommand. -->
+
+    <ContentPage.Resources>
+        <Color x:Key="CoralText">#D94550</Color>
+        <Color x:Key="Crimson">#990033</Color>
+        <Color x:Key="CardGray">#D6D1D1</Color>
+        <Color x:Key="SuccessGreen">#2E7D32</Color>
+    </ContentPage.Resources>
+
+    <Border BackgroundColor="White"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 40,40,0,0"
+            Margin="0,24,0,0">
+        <Grid RowDefinitions="Auto,*,Auto" Padding="24" RowSpacing="20">
+
+            <!-- Call ambulance first banner -->
+            <Border Grid.Row="0"
+                    BackgroundColor="#FFF3E0"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static res:AppResources.Status_CallAmbulanceNotice}"
+                           FontSize="16" FontAttributes="Bold"
+                           TextColor="#E65100"
+                           HorizontalTextAlignment="Center"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Button Text="{x:Static res:AppResources.Status_CallAmbulance}"
+                            BackgroundColor="#E65100"
+                            TextColor="White" FontSize="18" FontAttributes="Bold"
+                            CornerRadius="12" HeightRequest="48"
+                            Command="{Binding CallAmbulanceCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Current status -->
+            <VerticalStackLayout Grid.Row="1" Spacing="24"
+                                 VerticalOptions="Center" HorizontalOptions="Center">
+
+                <!-- Waiting spinner -->
+                <ActivityIndicator IsRunning="{Binding IsWaiting}"
+                                   IsVisible="{Binding IsWaiting}"
+                                   Color="{StaticResource Crimson}"
+                                   WidthRequest="80" HeightRequest="80" />
+
+                <!-- Arrived checkmark -->
+                <Label Text="✓"
+                       IsVisible="{Binding HasArrived}"
+                       FontSize="80" TextColor="{StaticResource SuccessGreen}"
+                       HorizontalOptions="Center"
+                       AutomationProperties.IsInAccessibleTree="False" />
+
+                <Label Text="{Binding StatusText}"
+                       FontSize="34" FontAttributes="Bold"
+                       TextColor="{StaticResource CoralText}"
+                       HorizontalTextAlignment="Center"
+                       SemanticProperties.HeadingLevel="Level1" />
+
+                <Label Text="{Binding StatusDetail}"
+                       FontSize="18"
+                       TextColor="{StaticResource Crimson}"
+                       HorizontalTextAlignment="Center" />
+
+                <!-- Map placeholder (shows the medic's approach once accepted) -->
+                <Border IsVisible="{Binding IsMedicOnWay}"
+                        BackgroundColor="#E8E4DC"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 24"
+                        HeightRequest="200"
+                        AutomationProperties.IsInAccessibleTree="False">
+                    <Label Text="{x:Static res:AppResources.Medic_MapPlaceholder}"
+                           TextColor="{StaticResource Crimson}"
+                           FontSize="18"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Bottom actions -->
+            <VerticalStackLayout Grid.Row="2" Spacing="12">
+                <Button Text="{x:Static res:AppResources.Status_Cancel}"
+                        BackgroundColor="{StaticResource CardGray}"
+                        TextColor="{StaticResource Crimson}"
+                        FontSize="20" FontAttributes="Bold"
+                        CornerRadius="16" HeightRequest="56"
+                        IsVisible="{Binding IsWaiting}"
+                        Command="{Binding CancelAlertCommand}" />
+
+                <Button Text="{x:Static res:AppResources.Status_FalseAlarm}"
+                        BackgroundColor="Transparent"
+                        TextColor="{StaticResource Crimson}"
+                        FontSize="16" FontAttributes="Bold"
+                        Command="{Binding ReportFalseAlarmCommand}" />
+            </VerticalStackLayout>
+        </Grid>
+    </Border>
+</ContentPage>

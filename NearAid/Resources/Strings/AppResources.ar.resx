@@ -56,4 +56,24 @@
   <data name="Profile_PastAlerts" xml:space="preserve"><value>التنبيهات السابقة</value></data>
   <data name="Profile_Emergency1" xml:space="preserve"><value>حالة طارئة 1</value></data>
   <data name="Profile_Emergency2" xml:space="preserve"><value>حالة طارئة 2</value></data>
+  <data name="Profile_AvailableUntil" xml:space="preserve"><value>متاح حتى {0}</value></data>
+
+  <data name="Status_CallAmbulanceNotice" xml:space="preserve"><value>اتصل بالإسعاف أولاً!</value></data>
+  <data name="Status_CallAmbulance" xml:space="preserve"><value>اتصل بالإسعاف</value></data>
+  <data name="Status_Searching" xml:space="preserve"><value>جارٍ البحث عن مسعفين…</value></data>
+  <data name="Status_SearchingDetail" xml:space="preserve"><value>نبحث عن مسعفين متحققين بالقرب منك</value></data>
+  <data name="Status_Accepted" xml:space="preserve"><value>تم العثور على مسعف!</value></data>
+  <data name="Status_AcceptedDetail" xml:space="preserve"><value>{0} قَبِل تنبيهك</value></data>
+  <data name="Status_EnRoute" xml:space="preserve"><value>في الطريق</value></data>
+  <data name="Status_EnRouteDetail" xml:space="preserve"><value>{0} في الطريق إليك</value></data>
+  <data name="Status_Arrived" xml:space="preserve"><value>وصل المسعف</value></data>
+  <data name="Status_ArrivedDetail" xml:space="preserve"><value>المساعدة هنا</value></data>
+  <data name="Status_Cancel" xml:space="preserve"><value>إلغاء التنبيه</value></data>
+  <data name="Status_FalseAlarm" xml:space="preserve"><value>الإبلاغ عن إنذار كاذب</value></data>
+
+  <data name="MedicStatus_Title" xml:space="preserve"><value>تم قبول التنبيه</value></data>
+  <data name="MedicStatus_Accepted" xml:space="preserve"><value>توجه إلى مقدم الطلب</value></data>
+  <data name="MedicStatus_EnRoute" xml:space="preserve"><value>أنا في الطريق</value></data>
+  <data name="MedicStatus_Arrived" xml:space="preserve"><value>لقد وصلت</value></data>
+  <data name="MedicStatus_Close" xml:space="preserve"><value>إغلاق التنبيه</value></data>
 </root>
