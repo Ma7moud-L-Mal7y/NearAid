@@ -7,10 +7,12 @@ namespace NearAid.ViewModels;
 public partial class SignInViewModel : ObservableObject
 {
     private readonly INavigationService _navigation;
+    private readonly IAuthService _auth;
 
-    public SignInViewModel(INavigationService navigation)
+    public SignInViewModel(INavigationService navigation, IAuthService auth)
     {
         _navigation = navigation;
+        _auth = auth;
     }
 
     // Email address or phone number: one field.
@@ -29,10 +31,29 @@ public partial class SignInViewModel : ObservableObject
     private Task Close() => _navigation.GoToAsync("..");
 
     [RelayCommand]
-    private Task SignIn()
+    private async Task SignIn()
     {
-        // TODO: call the auth API first (Student A's work). Success goes to the medic view.
-        return _navigation.GoToAsync($"//{Routes.MedicView}");
+        if (IsBusy)
+            return;
+
+        IsBusy = true;
+        ErrorMessage = string.Empty;
+
+        try
+        {
+            var error = await _auth.SignInAsync(Identifier, Password);
+            if (error is not null)
+            {
+                ErrorMessage = error;
+                return;
+            }
+
+            await _navigation.GoToAsync($"//{Routes.MedicView}");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     // SignUp opened this page, so ".." returns to it instead of stacking another copy.

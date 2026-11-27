@@ -7,10 +7,12 @@ namespace NearAid.ViewModels;
 public partial class SignUpViewModel : ObservableObject
 {
     private readonly INavigationService _navigation;
+    private readonly IAuthService _auth;
 
-    public SignUpViewModel(INavigationService navigation)
+    public SignUpViewModel(INavigationService navigation, IAuthService auth)
     {
         _navigation = navigation;
+        _auth = auth;
     }
 
     [ObservableProperty] private string _phone = string.Empty;
@@ -34,10 +36,29 @@ public partial class SignUpViewModel : ObservableObject
     private Task Close() => _navigation.GoToAsync("..");
 
     [RelayCommand]
-    private Task SignUp()
+    private async Task SignUp()
     {
-        // TODO: validate the fields and call the auth API first (Student A's work).
-        return _navigation.GoToAsync(Routes.Authentication);
+        if (IsBusy)
+            return;
+
+        IsBusy = true;
+        ErrorMessage = string.Empty;
+
+        try
+        {
+            var error = await _auth.SignUpAsync(Phone, Name, Email, Password, DateOfBirth);
+            if (error is not null)
+            {
+                ErrorMessage = error;
+                return;
+            }
+
+            await _navigation.GoToAsync(Routes.Authentication);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [RelayCommand]

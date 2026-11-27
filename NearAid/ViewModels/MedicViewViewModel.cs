@@ -7,22 +7,22 @@ namespace NearAid.ViewModels;
 public partial class MedicViewViewModel : ObservableObject
 {
     private readonly INavigationService _navigation;
+    private readonly ISessionService _session;
 
-    public MedicViewViewModel(INavigationService navigation)
+    public MedicViewViewModel(INavigationService navigation, ISessionService session)
     {
         _navigation = navigation;
+        _session = session;
     }
 
     // Which side of the Bystander/Medic switch is selected on this page.
     public bool IsBystanderMode => false;
     public bool IsMedicMode => true;
 
-    // TODO: first letter of the signed-in user's name (from the session service).
-    public string Initial => "M";
-
-    // TODO: replace with ISessionService.IsRegistered (Student A's auth work).
-    // Set to true to test that the avatar opens the Profile page.
-    private static bool IsRegistered => false;
+    /// <summary>First letter of the signed-in user's name (from SecureStorage).</summary>
+    public string Initial => _session.IsSignedIn && !string.IsNullOrEmpty(_session.UserName)
+        ? _session.UserName[..1].ToUpperInvariant()
+        : "?";
 
     // --- Upcoming alert panel (a state of this page, not a separate page) ---
     // Set _hasAlert to true here to preview the panel until alerts arrive from SignalR/FCM.
@@ -37,7 +37,7 @@ public partial class MedicViewViewModel : ObservableObject
 
     [RelayCommand]
     private Task OpenProfile() =>
-        _navigation.GoToAsync(IsRegistered ? Routes.Profile : Routes.SignUp);
+        _navigation.GoToAsync(_session.IsSignedIn ? Routes.Profile : Routes.SignUp);
 
     [RelayCommand]
     private Task ShowBystander() => _navigation.GoToAsync($"//{Routes.Help}");

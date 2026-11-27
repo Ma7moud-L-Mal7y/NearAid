@@ -20,6 +20,10 @@ public static class MauiProgram
 
 		// Services
 		builder.Services.AddSingleton<INavigationService, ShellNavigationService>();
+		builder.Services.AddSingleton<ISessionService, SessionService>();
+		builder.Services.AddSingleton<IAuthService, AuthService>();
+		builder.Services.AddSingleton<ILocationService, LocationService>();
+		builder.Services.AddSingleton<ICheckInService, CheckInService>();
 
 		// ViewModels
 		builder.Services.AddTransient<HelpViewModel>();

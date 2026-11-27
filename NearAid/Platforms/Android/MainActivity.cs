@@ -4,6 +4,7 @@ using Android.Content.PM;
 using Android.OS;
 using AndroidX.Core.App;
 using AndroidX.Core.Content;
+using NearAid.Platforms.Android;
 using Plugin.Firebase.Core.Platforms.Android;
 
 namespace NearAid;
@@ -19,6 +20,7 @@ public class MainActivity : MauiAppCompatActivity
 
         CrossFirebase.Initialize(this, () => Platform.CurrentActivity ?? this);
         CreateNotificationChannelIfNeeded();
+        CheckInNotificationHelper.CreateChannel(this);
         RequestNotificationPermissionIfNeeded();
     }
 

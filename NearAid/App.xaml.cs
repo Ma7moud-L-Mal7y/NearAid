@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using NearAid.Services;
 #if ANDROID
 using Plugin.Firebase.CloudMessaging;
 #endif
@@ -20,6 +20,13 @@ public partial class App : Application
 	protected override async void OnStart()
 	{
 		base.OnStart();
+
+		// Restore a previously saved session so the user stays signed in across restarts.
+		var session = IPlatformApplication.Current?.Services.GetService<ISessionService>();
+		if (session is not null)
+		{
+			await session.LoadSessionAsync();
+		}
 
 #if ANDROID
 		try

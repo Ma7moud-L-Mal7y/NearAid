@@ -8,17 +8,29 @@ namespace NearAid.ViewModels;
 public partial class ProfileViewModel : ObservableObject
 {
     private readonly INavigationService _navigation;
+    private readonly ISessionService _session;
+    private readonly ICheckInService _checkIn;
+    private readonly ILocationService _location;
 
-    public ProfileViewModel(INavigationService navigation)
+    public ProfileViewModel(
+        INavigationService navigation,
+        ISessionService session,
+        ICheckInService checkIn,
+        ILocationService location)
     {
         _navigation = navigation;
+        _session = session;
+        _checkIn = checkIn;
+        _location = location;
+        _isAvailable = _checkIn.IsRunning;
     }
 
-    // TODO: first letter of the signed-in user's name (from the session service).
-    public string Initial => "M";
+    /// <summary>First letter of the signed-in user's name (from SecureStorage).</summary>
+    public string Initial => string.IsNullOrEmpty(_session.UserName)
+        ? "?"
+        : _session.UserName[..1].ToUpperInvariant();
 
     // Module B: availability lasts only for the current hour.
-    // TODO: the real value comes from the availability endpoint and the hourly check-in.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAvailableUntil))]
     [NotifyPropertyChangedFor(nameof(AvailableUntilText))]
@@ -34,6 +46,37 @@ public partial class ProfileViewModel : ObservableObject
             var endOfHour = now.Date.AddHours(now.Hour + 1);
             return string.Format(AppResources.Profile_AvailableUntil, endOfHour.ToString("t"));
         }
+    }
+
+    /// <summary>
+    /// Called by the MVVM toolkit when <see cref="IsAvailable"/> changes.
+    /// Starts or stops the hourly check-in notification cycle and requests
+    /// location permission when needed.
+    /// </summary>
+    partial void OnIsAvailableChanged(bool value)
+    {
+        if (value)
+        {
+            // Fire-and-forget: request location then start the check-in cycle.
+            _ = StartAvailabilityAsync();
+        }
+        else
+        {
+            _checkIn.StopCheckIn();
+        }
+    }
+
+    private async Task StartAvailabilityAsync()
+    {
+        var granted = await _location.RequestLocationPermissionAsync();
+        if (!granted)
+        {
+            // Permission denied: revert the toggle.
+            IsAvailable = false;
+            return;
+        }
+
+        _checkIn.StartCheckIn();
     }
 
     [RelayCommand]
