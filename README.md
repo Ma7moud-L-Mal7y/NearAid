@@ -39,6 +39,7 @@ Dependencies point **downward only**: Views -> ViewModels -> Services -> Data (c
 - [x] Hourly notification spike on a real device
 - [x] `[C]` SignalR hello-world hub (`NearAid.Api/Hubs/AlertHub.cs` mapped at `/hubs/alert`)
 - [x] `[C]` Status screen sketches & ViewModels (`RequesterStatusPage`, `MedicStatusPage`) + DI & navigation wiring
+- [x] `[C]` Firebase/FCM Android setup (`Plugin.Firebase.CloudMessaging`, notification channel/permissions, FCM device token logging)
 
 ## Step 1: Repo setup
 
@@ -81,7 +82,7 @@ Dependencies point **downward only**: Views -> ViewModels -> Services -> Data (c
 
 ## Step 5: Real-time and push
 
-- [ ] `[B]` Firebase project created, `google-services.json` kept **local only** (gitignored)
+- [x] `[B]` Firebase project created, `google-services.json` kept **local only** (gitignored)
 - [ ] `[B]` Client: get FCM token and call the device-token endpoint
 - [ ] `[B]` API: device-token endpoint + table
 - [ ] `[B]` API: authenticated SignalR hub (`NearAidHub`)
