@@ -15,11 +15,13 @@ public class MedicsController : Controller
 {
     private readonly AppDbContext _db;
     private readonly DocumentStorageService _storage;
+    private readonly VerificationNotifier _notifier;
 
-    public MedicsController(AppDbContext db, DocumentStorageService storage)
+    public MedicsController(AppDbContext db, DocumentStorageService storage, VerificationNotifier notifier)
     {
         _db = db;
         _storage = storage;
+        _notifier = notifier;
     }
 
     [HttpGet]
@@ -107,6 +109,10 @@ public class MedicsController : Controller
         });
 
         await _db.SaveChangesAsync(ct);
+
+        // Student C – M2: notify the medic via FCM push + SignalR
+        await _notifier.NotifyApprovedAsync(profile.UserId, level);
+
         TempData["Success"] = $"Medic approved as {level}.";
         return RedirectToAction(nameof(Details), new { id });
     }
@@ -143,6 +149,10 @@ public class MedicsController : Controller
         });
 
         await _db.SaveChangesAsync(ct);
+
+        // Student C – M2: notify the medic via FCM push + SignalR
+        await _notifier.NotifyRejectedAsync(profile.UserId, reason.Trim());
+
         TempData["Success"] = "Medic application rejected.";
         return RedirectToAction(nameof(Details), new { id });
     }

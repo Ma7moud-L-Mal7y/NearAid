@@ -3,11 +3,15 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using NearAid.Api.Areas.Admin.Controllers;
 using NearAid.Api.Controllers;
 using NearAid.Api.Data;
+using NearAid.Api.Hubs;
 using NearAid.Api.Services;
 using NearAid.Shared.Constants;
 using NearAid.Shared.DTOs;
@@ -97,7 +101,8 @@ public class VerificationWorkflowTests
         db.MedicProfiles.Add(profile);
         await db.SaveChangesAsync();
 
-        var adminController = new MedicsController(db, provider.GetRequiredService<DocumentStorageService>());
+        var adminController = new MedicsController(db, provider.GetRequiredService<DocumentStorageService>(),
+            CreateFakeNotifier(db, provider.GetRequiredService<IConfiguration>()));
         TestHelpers.SetUser(adminController, admin.Id, admin.Email!, AppRoles.Admin);
         adminController.TempData = new TempDataDictionary(adminController.HttpContext, new FakeTempDataProvider());
 
@@ -135,5 +140,38 @@ public class VerificationWorkflowTests
     {
         public IDictionary<string, object> LoadTempData(HttpContext context) => new Dictionary<string, object>();
         public void SaveTempData(HttpContext context, IDictionary<string, object> values) { }
+    }
+
+    /// <summary>Helper to create a VerificationNotifier with a fake hub context for tests.</summary>
+    private static VerificationNotifier CreateFakeNotifier(AppDbContext db, IConfiguration config)
+    {
+        var fakeHub = new FakeHubContext();
+        var fcmService = new FcmNotificationService(db, NullLogger<FcmNotificationService>.Instance, config);
+        return new VerificationNotifier(fcmService, fakeHub, NullLogger<VerificationNotifier>.Instance);
+    }
+
+    private class FakeHubContext : IHubContext<AlertHub>
+    {
+        public IHubClients Clients => new FakeClients();
+        public IGroupManager Groups => throw new NotImplementedException();
+
+        private class FakeClients : IHubClients
+        {
+            public IClientProxy Client(string connectionId) => new FakeProxy();
+            public IClientProxy All => new FakeProxy();
+            public IClientProxy AllExcept(IReadOnlyList<string> excludedConnectionIds) => new FakeProxy();
+            public IClientProxy Group(string groupName) => new FakeProxy();
+            public IClientProxy GroupExcept(string groupName, IReadOnlyList<string> excludedConnectionIds) => new FakeProxy();
+            public IClientProxy Groups(IReadOnlyList<string> groupNames) => new FakeProxy();
+            public IClientProxy User(string userId) => new FakeProxy();
+            public IClientProxy Users(IReadOnlyList<string> userIds) => new FakeProxy();
+            public IClientProxy Clients(IReadOnlyList<string> connectionIds) => new FakeProxy();
+        }
+
+        private class FakeProxy : IClientProxy
+        {
+            public Task SendCoreAsync(string method, object?[] args, CancellationToken cancellationToken = default)
+                => Task.CompletedTask;
+        }
     }
 }

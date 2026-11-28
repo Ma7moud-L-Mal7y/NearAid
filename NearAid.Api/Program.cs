@@ -50,6 +50,7 @@ builder.Services.AddAuthentication(options =>
 {
     options.ForwardDefaultSelector = context =>
         context.Request.Path.StartsWithSegments("/api")
+        || context.Request.Path.StartsWithSegments("/hubs")
             ? JwtBearerDefaults.AuthenticationScheme
             : IdentityConstants.ApplicationScheme;
 })
@@ -63,7 +64,29 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuerSigningKey = true,
         ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "NearAid.Api",
         ValidAudience = builder.Configuration["Jwt:Audience"] ?? "NearAid.Client",
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+        // Student C – M2: SignalR uses the "sub" claim to identify users.
+        NameClaimType = System.Security.Claims.ClaimTypes.NameIdentifier
+    };
+
+    // Student C – M2: SignalR WebSocket connections cannot send HTTP headers,
+    // so the JWT token is passed as a query string parameter.
+    // This event reads it from ?access_token=... and sets it as the bearer token.
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+
+            // Only read the token from query string for hub endpoints
+            if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+            {
+                context.Token = accessToken;
+            }
+
+            return Task.CompletedTask;
+        }
     };
 });
 
@@ -89,10 +112,15 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddSingleton<DocumentStorageService>();
 
+// Student C – M2: FCM push notifications and verification notifier
+builder.Services.AddScoped<FcmNotificationService>();
+builder.Services.AddScoped<VerificationNotifier>();
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddOpenApi();
 
-// SignalR for real-time alert lifecycle (Module C – Student C's M1 spike)
+// SignalR for real-time alert lifecycle (Module C)
+// M2: authenticated connections via JWT Bearer token
 builder.Services.AddSignalR();
 
 var app = builder.Build();

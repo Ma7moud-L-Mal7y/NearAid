@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NearAid — Module C: Emergency Alert Lifecycle Prototype</title>
+  <style>
+    :root {
+      --coral: #FF6B6B;
+      --coral-text: #D94550;
+      --crimson: #990033;
+      --card-gray: #D6D1D1;
+      --bg-light: #F7F5F5;
+      --success: #2E7D32;
+      --warn: #E65100;
+      --warn-bg: #FFF3E0;
+      --map-bg: #E8E4DC;
+      --text-dark: #2B1B1F;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #1A1618;
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      gap: 20px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1120px;
+      background: #272124;
+      color: #fff;
+      padding: 16px 24px;
+      border-radius: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; }
+    header p { font-size: 0.85rem; color: #C9BFC2; }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .ctrl-btn {
+      background: #3A3236;
+      color: #fff;
+      border: 1px solid #554A4F;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .ctrl-btn:hover { background: #4A4045; }
+    .ctrl-btn.active { background: var(--coral-text); border-color: var(--coral); }
+
+    .workspace {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Phone Frame */
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .phone-label {
+      color: #E5DCE0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+    .phone {
+      width: 340px;
+      height: 680px;
+      background: var(--coral);
+      border-radius: 36px;
+      border: 8px solid #2F282B;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .status-bar {
+      height: 28px;
+      padding: 6px 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .sheet {
+      flex: 1;
+      background: #fff;
+      border-radius: 34px 34px 0 0;
+      margin-top: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      gap: 14px;
+    }
+
+    /* FCM Banner inside phone */
+    .fcm-banner {
+      position: absolute;
+      top: 32px;
+      left: 12px;
+      right: 12px;
+      background: #1F2937;
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      animation: slideDown 0.25s ease;
+    }
+    .fcm-banner.show { display: flex; }
+    .fcm-banner .fcm-tag { font-size: 0.7rem; color: #93C5FD; font-weight: 700; text-transform: uppercase; }
+    .fcm-banner .fcm-title { font-size: 0.9rem; font-weight: 700; }
+    .fcm-banner .fcm-body { font-size: 0.8rem; color: #D1D5DB; }
+
+    @keyframes slideDown {
+      from { transform: translateY(-16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Common UI Elements */
+    .title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--coral-text);
+      text-align: center;
+    }
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--crimson);
+      text-align: center;
+      line-height: 1.4;
+    }
+    .notice-box {
+      background: var(--warn-bg);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .notice-box strong { color: var(--warn); font-size: 0.88rem; }
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 12px 16px;
+      transition: transform 0.08s ease, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-crimson { background: var(--crimson); color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-gray { background: var(--card-gray); color: var(--crimson); }
+    .btn-ghost { background: transparent; color: var(--crimson); font-size: 0.9rem; }
+
+    .sos-circle {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #FF7E7E, var(--crimson));
+      color: #fff;
+      border: 8px solid #FFD6D6;
+      font-size: 1.35rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin: 12px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 12px 30px rgba(153,0,51,0.3);
+    }
+    .sos-circle:active { transform: scale(0.96); }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card-gray);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .mode-pill {
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--crimson);
+    }
+    .mode-pill.active { background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    .spinner {
+      width: 64px;
+      height: 64px;
+      border: 6px solid #F3D6DC;
+      border-top-color: var(--crimson);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 8px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .map-box {
+      background: var(--map-bg);
+      border-radius: 18px;
+      height: 170px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--crimson);
+      font-weight: 700;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .map-pin { font-size: 1.8rem; }
+
+    .info-card {
+      background: var(--card-gray);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .info-card .big { font-size: 1.15rem; font-weight: 800; color: var(--crimson); }
+    .info-card .small { font-size: 0.88rem; color: #4A232D; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin: 0 auto;
+    }
+    .badge-ok { background: #DCFCE7; color: var(--success); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+
+    .checkmark {
+      font-size: 4rem;
+      color: var(--success);
+      text-align: center;
+      line-height: 1;
+    }
+
+    /* Event Log Panel */
+    .log-panel {
+      background: #272124;
+      color: #E5DCE0;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 680px;
+    }
+    .log-panel h2 { font-size: 1rem; color: #fff; }
+    .log-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+    }
+    .log-item {
+      background: #1B1719;
+      border-left: 3px solid var(--coral);
+      padding: 8px 10px;
+      border-radius: 6px;
+      line-height: 1.35;
+    }
+    .log-item.fcm { border-left-color: #60A5FA; }
+    .log-item.signalr { border-left-color: #34D399; }
+    .log-time { color: #9CA3AF; font-size: 0.7rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="hdr-title">NearAid — Module C: Emergency Alert Lifecycle Prototype</h1>
+      <p id="hdr-sub">Interactive Milestone 2 prototype built from Milestone 1 sketches (Requester &amp; Medic synchronized via SignalR/FCM)</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn" onclick="toggleLanguage()" id="lang-btn">العربية (RTL)</button>
+      <button class="ctrl-btn" onclick="simulateVerificationPush('Approved')" id="btn-push-ok">Simulate Admin Approve (FCM)</button>
+      <button class="ctrl-btn" onclick="simulateVerificationPush('Rejected')" id="btn-push-no">Simulate Admin Reject (FCM)</button>
+      <button class="ctrl-btn" onclick="resetAll()" id="btn-reset">Reset Flows</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- REQUESTER PHONE -->
+    <section class="phone-wrap">
+      <div class="phone-label" id="lbl-req-phone">Requester Device (Bystander)</div>
+      <div class="phone">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span>SignalR: ● Connected</span>
+        </div>
+        <div class="fcm-banner" id="req-fcm">
+          <span class="fcm-tag">FCM Push</span>
+          <span class="fcm-title" id="req-fcm-title"></span>
+          <span class="fcm-body" id="req-fcm-body"></span>
+        </div>
+        <div class="sheet" id="req-sheet"></div>
+      </div>
+    </section>
+
+    <!-- MEDIC PHONE -->
+    <section class="phone-wrap">
+      <div class="phone-label" id="lbl-med-phone">Medic Device (Verified Responder)</div>
+      <div class="phone">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span>SignalR: ● Connected</span>
+        </div>
+        <div class="fcm-banner" id="med-fcm">
+          <span class="fcm-tag">FCM Push</span>
+          <span class="fcm-title" id="med-fcm-title"></span>
+          <span class="fcm-body" id="med-fcm-body"></span>
+        </div>
+        <div class="sheet" id="med-sheet"></div>
+      </div>
+    </section>
+
+    <!-- LIVE EVENT STREAM -->
+    <aside class="log-panel">
+      <h2 id="lbl-log">Live SignalR &amp; FCM Event Stream</h2>
+      <div class="log-list" id="event-log"></div>
+    </aside>
+  </main>
+
+  <script>
+    let lang = 'en';
+    let reqState = 'idle';      // idle | searching | accepted | enroute | arrived
+    let medState = 'standby';   // standby | incoming | accepted | enroute | arrived
+    let radiusStep = 300;
+    let radiusTimer = null;
+    let acceptCountdown = 10;
+    let acceptTimer = null;
+
+    const i18n = {
+      en: {
+        hdrTitle: 'NearAid — Module C: Emergency Alert Lifecycle Prototype',
+        hdrSub: 'Interactive Milestone 2 prototype built from Milestone 1 sketches (Requester & Medic synchronized via SignalR/FCM)',
+        langBtn: 'العربية (RTL)',
+        reqPhone: 'Requester Device (Bystander)',
+        medPhone: 'Medic Device (Verified Responder)',
+        logTitle: 'Live SignalR & FCM Event Stream',
+        bystander: 'Bystander',
+        medic: 'Medic',
+        requestMedic: 'REQUEST MEDIC',
+        requestHint: 'Tap to alert verified nearby medics',
+        callNotice: 'If life-threatening, call local emergency services (123) first.',
+        callAmb: 'Call Ambulance (123)',
+        searching: 'Searching Nearby…',
+        searchingDetail: (r) => `Notifying verified medics within ${r} m radius`,
+        cancel: 'Cancel Alert',
+        falseAlarm: 'Report False Alarm',
+        accepted: 'Medic Accepted!',
+        acceptedDetail: 'Dr. Nadia (Doctor) is preparing to move • ETA ~3 min',
+        enRoute: 'Medic En Route',
+        enRouteDetail: 'Dr. Nadia is on the way to your location',
+        arrived: 'Medic Arrived',
+        arrivedDetail: 'Your responder has arrived on scene',
+        mapLive: 'Live Responder Location (Mapsui/OSM)',
+        standbyTitle: 'Medic Standby',
+        standbyBadge: 'Available for Current Hour (Check-in Active)',
+        standbyDesc: 'Waiting for nearby emergency alerts. Hourly check-in active.',
+        incomingTitle: 'EMERGENCY ALERT',
+        incomingDist: 'Distance: 240 m away • ~3 min walk',
+        accept: 'Accept',
+        decline: 'Decline',
+        medStatusTitle: 'Active Response',
+        medAccepted: 'Alert Accepted — Head to Requester',
+        markEnRoute: 'Mark En Route',
+        markArrived: 'Mark Arrived',
+        closeAlert: 'Close Alert'
+      },
+      ar: {
+        hdrTitle: 'NearAid — الوحدة C: النموذج التفاعلي لدورة حياة التنبيه الطارئ',
+        hdrSub: 'نموذج تفاعلي للمرحلة الثانية مبني من رسومات المرحلة الأولى (مزامنة فورية عبر SignalR و FCM)',
+        langBtn: 'English (LTR)',
+        reqPhone: 'جهاز طالب المساعدة (المُبلِّغ)',
+        medPhone: 'جهاز المسعف (مُعتمد)',
+        logTitle: 'سجل أحداث SignalR و FCM المباشر',
+        bystander: 'مُبلِّغ',
+        medic: 'مسعف',
+        requestMedic: 'طلب مسعف',
+        requestHint: 'اضغط لتنبيه المسعفين المعتمدين القريبين',
+        callNotice: 'في الحالات الحرجة، اتصل بالإسعاف (123) أولاً.',
+        callAmb: 'اتصل بالإسعاف (123)',
+        searching: 'جارٍ البحث عن مسعف…',
+        searchingDetail: (r) => `يتم تنبيه المسعفين ضمن نطاق ${r} متر`,
+        cancel: 'إلغاء التنبيه',
+        falseAlarm: 'الإبلاغ عن إنذار كاذب',
+        accepted: 'تم قبول الطلب!',
+        acceptedDetail: 'د. نادية (طبيبة) تستعد للتحرك • الوصول ~3 دقائق',
+        enRoute: 'المسعف في الطريق',
+        enRouteDetail: 'د. نادية في طريقها إلى موقعك',
+        arrived: 'وصل المسعف',
+        arrivedDetail: 'وصل المسعف إلى موقع الحالة',
+        mapLive: 'موقع المسعف المباشر (Mapsui/OSM)',
+        standbyTitle: 'وضع الاستعداد للمسعف',
+        standbyBadge: 'متاح للساعة الحالية (تم تسجيل الحضور)',
+        standbyDesc: 'في انتظار تنبيهات الطوارئ القريبة.',
+        incomingTitle: 'تنبيه طوارئ قريب',
+        incomingDist: 'المسافة: 240 متر • ~3 دقائق مشياً',
+        accept: 'قبول',
+        decline: 'رفض',
+        medStatusTitle: 'الاستجابة النشطة',
+        medAccepted: 'تم قبول التنبيه — توجه إلى الموقع',
+        markEnRoute: 'في الطريق',
+        markArrived: 'تم الوصول',
+        closeAlert: 'إغلاق التنبيه'
+      }
+    };
+
+    function t() { return i18n[lang]; }
+
+    function logEvent(channel, msg) {
+      const list = document.getElementById('event-log');
+      const item = document.createElement('div');
+      item.className = `log-item ${channel}`;
+      const time = new Date().toLocaleTimeString();
+      item.innerHTML = `<div class="log-time">[${time}] ${channel.toUpperCase()}</div><div>${msg}</div>`;
+      list.prepend(item);
+    }
+
+    function showFcm(target, title, body) {
+      const el = document.getElementById(target);
+      document.getElementById(`${target}-title`).textContent = title;
+      document.getElementById(`${target}-body`).textContent = body;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3800);
+    }
+
+    function toggleLanguage() {
+      lang = lang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('hdr-title').textContent = t().hdrTitle;
+      document.getElementById('hdr-sub').textContent = t().hdrSub;
+      document.getElementById('lang-btn').textContent = t().langBtn;
+      document.getElementById('lbl-req-phone').textContent = t().reqPhone;
+      document.getElementById('lbl-med-phone').textContent = t().medPhone;
+      document.getElementById('lbl-log').textContent = t().logTitle;
+      render();
+    }
+
+    function triggerAlert() {
+      reqState = 'searching';
+      radiusStep = 300;
+      medState = 'incoming';
+      acceptCountdown = 10;
+
+      logEvent('signalr', 'POST /api/alerts → Alert #1042 created. Joining group alert-1042.');
+      logEvent('fcm', 'High-priority FCM push sent to nearby medics (300 m radius).');
+      showFcm('med-fcm', t().incomingTitle, t().incomingDist);
+
+      clearInterval(radiusTimer);
+      radiusTimer = setInterval(() => {
+        if (reqState !== 'searching') { clearInterval(radiusTimer); return; }
+        if (radiusStep === 300) radiusStep = 600;
+        else if (radiusStep === 600) radiusStep = 1000;
+        logEvent('signalr', `Expanding search radius → ${radiusStep} m`);
+        render();
+      }, 4500);
+
+      clearInterval(acceptTimer);
+      acceptTimer = setInterval(() => {
+        if (medState !== 'incoming') { clearInterval(acceptTimer); return; }
+        acceptCountdown = Math.max(0, acceptCountdown - 1);
+        render();
+      }, 1000);
+
+      render();
+    }
+
+    function medicAccept() {
+      clearInterval(radiusTimer);
+      clearInterval(acceptTimer);
+      medState = 'accepted';
+      reqState = 'accepted';
+      logEvent('signalr', 'First-accept-wins succeeded! AlertStatusChanged → Accepted (Dr. Nadia). Other medics released.');
+      showFcm('req-fcm', t().accepted, t().acceptedDetail);
+      render();
+    }
+
+    function medicDecline() {
+      clearInterval(acceptTimer);
+      medState = 'standby';
+      logEvent('signalr', 'Medic declined alert #1042. Left group alert-1042.');
+      render();
+    }
+
+    function medicEnRoute() {
+      medState = 'enroute';
+      reqState = 'enroute';
+      logEvent('signalr', 'AlertStatusChanged → EnRoute (Dr. Nadia)');
+      render();
+    }
+
+    function medicArrived() {
+      medState = 'arrived';
+      reqState = 'arrived';
+      logEvent('signalr', 'AlertStatusChanged → Arrived (Dr. Nadia)');
+      showFcm('req-fcm', t().arrived, t().arrivedDetail);
+      render();
+    }
+
+    function closeAlert() {
+      medState = 'standby';
+      reqState = 'idle';
+      logEvent('signalr', 'AlertStatusChanged → Closed. Location deleted after event.');
+      render();
+    }
+
+    function cancelAlert(kind) {
+      clearInterval(radiusTimer);
+      clearInterval(acceptTimer);
+      reqState = 'idle';
+      medState = 'standby';
+      logEvent('signalr', kind === 'false'
+        ? 'AlertStatusChanged → FalseAlarm. Nearby medics released.'
+        : 'AlertStatusChanged → Cancelled. Nearby medics released.');
+      render();
+    }
+
+    function simulateVerificationPush(decision) {
+      if (decision === 'Approved') {
+        logEvent('fcm', 'VerificationNotifier → FCM + SignalR: Approved (Doctor)');
+        showFcm('med-fcm', 'Application Approved ✅', 'You are approved as a Doctor and can respond to alerts.');
+      } else {
+        logEvent('fcm', 'VerificationNotifier → FCM + SignalR: Rejected (Expired ID)');
+        showFcm('med-fcm', 'Application Update', 'Your medic application was not approved. Reason: Expired ID.');
+      }
+    }
+
+    function resetAll() {
+      clearInterval(radiusTimer);
+      clearInterval(acceptTimer);
+      reqState = 'idle';
+      medState = 'standby';
+      document.getElementById('event-log').innerHTML = '';
+      logEvent('signalr', 'Connected to /hubs/alert with JWT Bearer token.');
+      render();
+    }
+
+    function renderRequester() {
+      const el = document.getElementById('req-sheet');
+      const L = t();
+
+      if (reqState === 'idle') {
+        el.innerHTML = `
+          <div class="mode-switch">
+            <div class="mode-pill active">${L.bystander}</div>
+            <div class="mode-pill">${L.medic}</div>
+          </div>
+          <div style="text-align:center">
+            <div class="title">NearAid</div>
+            <p class="subtitle" style="margin-top:6px">${L.requestHint}</p>
+            <button class="sos-circle" onclick="triggerAlert()">
+              <span>🆘</span>
+              <span>${L.requestMedic}</span>
+            </button>
+          </div>
+          <div class="notice-box">
+            <strong>${L.callNotice}</strong>
+            <button class="btn btn-warn" onclick="logEvent('fcm','Dialer opened: 123')">${L.callAmb}</button>
+          </div>
+        `;
+        return;
+      }
+
+      const detailMap = {
+        searching: L.searchingDetail(radiusStep),
+        accepted: L.acceptedDetail,
+        enroute: L.enRouteDetail,
+        arrived: L.arrivedDetail
+      };
+      const titleMap = {
+        searching: L.searching,
+        accepted: L.accepted,
+        enroute: L.enRoute,
+        arrived: L.arrived
+      };
+
+      el.innerHTML = `
+        <div class="notice-box">
+          <strong>${L.callNotice}</strong>
+          <button class="btn btn-warn" onclick="logEvent('fcm','Dialer opened: 123')">${L.callAmb}</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+          ${reqState === 'searching' ? '<div class="spinner"></div>' : ''}
+          ${reqState === 'arrived' ? '<div class="checkmark">✓</div>' : ''}
+          <div class="title">${titleMap[reqState]}</div>
+          <div class="subtitle">${detailMap[reqState]}</div>
+          ${(reqState === 'accepted' || reqState === 'enroute') ? `
+            <div class="map-box" style="width:100%">
+              <span class="map-pin">📍</span>
+              <span>${L.mapLive}</span>
+            </div>` : ''}
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${reqState === 'searching' ? `<button class="btn btn-gray" onclick="cancelAlert('cancel')">${L.cancel}</button>` : ''}
+          <button class="btn btn-ghost" onclick="cancelAlert('false')">${L.falseAlarm}</button>
+        </div>
+      `;
+    }
+
+    function renderMedic() {
+      const el = document.getElementById('med-sheet');
+      const L = t();
+
+      if (medState === 'standby') {
+        el.innerHTML = `
+          <div class="mode-switch">
+            <div class="mode-pill">${L.bystander}</div>
+            <div class="mode-pill active">${L.medic}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;text-align:center">
+            <div class="title">${L.standbyTitle}</div>
+            <span class="badge badge-ok">${L.standbyBadge}</span>
+            <p class="subtitle">${L.standbyDesc}</p>
+            <div class="map-box">
+              <span class="map-pin">🗺️</span>
+              <span>OSM / Mapsui Ready</span>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:0.8rem;color:#6B7280">
+            Waiting for SignalR / FCM alert…
+          </div>
+        `;
+        return;
+      }
+
+      if (medState === 'incoming') {
+        el.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:12px;text-align:center">
+            <span class="badge badge-warn">⏱ ${acceptCountdown}s target</span>
+            <div class="title">${L.incomingTitle}</div>
+            <div class="info-card">
+              <span class="big">${L.incomingDist}</span>
+              <span class="small">Alert #1042 • Bystander nearby</span>
+            </div>
+            <div class="map-box">
+              <span class="map-pin">🚨</span>
+              <span>Approximate Zone (300 m)</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-success" onclick="medicAccept()">${L.accept}</button>
+            <button class="btn btn-gray" onclick="medicDecline()">${L.decline}</button>
+          </div>
+        `;
+        return;
+      }
+
+      const statusLabel = medState === 'accepted'
+        ? L.medAccepted
+        : medState === 'enroute' ? L.enRoute : L.arrived;
+
+      el.innerHTML = `
+        <div class="title">${L.medStatusTitle}</div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="map-box">
+            <span class="map-pin">🧭</span>
+            <span>${L.mapLive}</span>
+          </div>
+          <div class="info-card">
+            <span class="big">${statusLabel}</span>
+            <span class="small">240 m • Alert #1042</span>
+          </div>
+          ${medState === 'arrived' ? '<div class="checkmark">✓</div>' : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${medState === 'accepted' ? `<button class="btn btn-crimson" onclick="medicEnRoute()">${L.markEnRoute}</button>` : ''}
+          ${medState === 'enroute' ? `<button class="btn btn-crimson" onclick="medicArrived()">${L.markArrived}</button>` : ''}
+          ${medState === 'arrived' ? `<button class="btn btn-gray" onclick="closeAlert()">${L.closeAlert}</button>` : ''}
+        </div>
+      `;
+    }
+
+    function render() {
+      renderRequester();
+      renderMedic();
+    }
+
+    resetAll();
+  </script>
+</body>
+</html>
