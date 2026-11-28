@@ -41,7 +41,9 @@ var jwtKey = builder.Configuration["Jwt:Key"]
 builder.Services.AddAuthentication(options =>
 {
     // Route /api/* requests to JWT Bearer, and browser/Admin requests to Identity Cookies.
+    // Explicitly override DefaultAuthenticateScheme because AddIdentity sets it to cookies.
     options.DefaultScheme = "SmartScheme";
+    options.DefaultAuthenticateScheme = "SmartScheme";
     options.DefaultChallengeScheme = "SmartScheme";
 })
 .AddPolicyScheme("SmartScheme", "JWT or Cookie", options =>
