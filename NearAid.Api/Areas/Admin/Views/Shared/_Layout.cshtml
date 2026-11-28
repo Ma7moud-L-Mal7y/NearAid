@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NearAid Admin</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f5f7fa; color: #1f2937; }
+        header { background: #0f172a; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+        header a { color: #e2e8f0; text-decoration: none; margin-right: 18px; font-weight: 500; }
+        header a:hover { color: #fff; }
+        main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f9fafb; font-size: 0.85rem; text-transform: uppercase; color: #6b7280; }
+        .btn { display: inline-block; padding: 7px 14px; border-radius: 6px; border: none; cursor: pointer; text-decoration: none; font-size: 0.9rem; }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-secondary { background: #e5e7eb; color: #111827; }
+        .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+        .badge-Pending { background: #fef3c7; color: #92400e; }
+        .badge-Approved { background: #dcfce7; color: #166534; }
+        .badge-Rejected { background: #fee2e2; color: #991b1b; }
+        .alert-success { background: #dcfce7; color: #166534; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+        .alert-error { background: #fee2e2; color: #991b1b; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+        input, select, textarea { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <strong>NearAid Admin</strong>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span style="margin-left: 24px;">
+                    <a asp-area="Admin" asp-controller="Medics" asp-action="Index">Medic Queue</a>
+                    <a asp-area="Admin" asp-controller="Medics" asp-action="AuditLog">Audit Log</a>
+                </span>
+            }
+        </div>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post" style="margin:0;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-secondary">Logout</button>
+            </form>
+        }
+    </header>
+    <main>
+        @if (TempData["Success"] is string ok)
+        {
+            <div class="alert-success">@ok</div>
+        }
+        @if (TempData["Error"] is string err)
+        {
+            <div class="alert-error">@err</div>
+        }
+        @RenderBody()
+    </main>
+</body>
+</html>

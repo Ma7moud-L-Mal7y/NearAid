@@ -1,0 +1,42 @@
+@model List<AdminAuditLog>
+@{
+    ViewData["Title"] = "Admin Audit Log";
+}
+
+<div class="card">
+    <h2>Admin Decision Audit Log</h2>
+    @if (!Model.Any())
+    {
+        <p>No admin decisions recorded yet.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Admin</th>
+                    <th>Medic</th>
+                    <th>Action</th>
+                    <th>Assigned Level</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var log in Model)
+            {
+                <tr>
+                    <td>@log.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                    <td>@log.AdminUser.Email</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@log.MedicProfileId">@log.MedicProfile.User.FullName</a>
+                    </td>
+                    <td>@log.Action</td>
+                    <td>@(log.AssignedLevel ?? "-")</td>
+                    <td>@(log.Notes ?? "-")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>

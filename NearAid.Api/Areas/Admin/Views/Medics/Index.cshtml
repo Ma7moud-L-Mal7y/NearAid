@@ -1,0 +1,54 @@
+@model List<MedicProfile>
+@{
+    ViewData["Title"] = "Medic Verification Queue";
+    VerificationStatus? selected = ViewBag.SelectedStatus;
+}
+
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 style="margin:0;">Medic Applications</h2>
+        <div>
+            <a asp-action="Index" asp-route-status="@VerificationStatus.Pending" class="btn @(selected == VerificationStatus.Pending ? "btn-primary" : "btn-secondary")">Pending</a>
+            <a asp-action="Index" asp-route-status="@VerificationStatus.Approved" class="btn @(selected == VerificationStatus.Approved ? "btn-primary" : "btn-secondary")">Approved</a>
+            <a asp-action="Index" asp-route-status="@VerificationStatus.Rejected" class="btn @(selected == VerificationStatus.Rejected ? "btn-primary" : "btn-secondary")">Rejected</a>
+            <a asp-action="Index" asp-route-status="" class="btn @(selected == null ? "btn-primary" : "btn-secondary")">All</a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p>No medic applications found for this filter.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Level</th>
+                    <th>Docs</th>
+                    <th>Submitted</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td>@m.User.FullName</td>
+                    <td>@m.User.Email</td>
+                    <td><span class="badge badge-@m.Status">@m.Status</span></td>
+                    <td>@m.Level</td>
+                    <td>@m.Documents.Count</td>
+                    <td>@m.SubmittedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@m.Id" class="btn btn-primary">Review</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>
