@@ -1,0 +1,123 @@
+@model MedicProfile
+@{
+    ViewData["Title"] = $"Review: {Model.User.FullName}";
+    var auditLogs = ViewBag.AuditLogs as List<AdminAuditLog> ?? [];
+}
+
+<div style="margin-bottom: 12px;">
+    <a asp-action="Index" class="btn btn-secondary">&larr; Back to Queue</a>
+</div>
+
+<div class="card">
+    <h2>@Model.User.FullName</h2>
+    <p><strong>Email:</strong> @Model.User.Email</p>
+    <p>
+        <strong>Status:</strong> <span class="badge badge-@Model.Status">@Model.Status</span>
+        &nbsp;|&nbsp;
+        <strong>Assigned Level:</strong> @Model.Level
+    </p>
+    @if (!string.IsNullOrEmpty(Model.RejectionReason))
+    {
+        <p><strong>Rejection Reason:</strong> @Model.RejectionReason</p>
+    }
+</div>
+
+<div class="card">
+    <h3>Uploaded Documents (@Model.Documents.Count)</h3>
+    @if (!Model.Documents.Any())
+    {
+        <p>No documents uploaded yet.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Type</th>
+                    <th>Size</th>
+                    <th>Uploaded</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var d in Model.Documents)
+            {
+                <tr>
+                    <td>@d.OriginalFileName</td>
+                    <td>@d.ContentType</td>
+                    <td>@(d.SizeBytes / 1024) KB</td>
+                    <td>@d.UploadedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        <a asp-action="Document" asp-route-documentId="@d.Id" target="_blank" class="btn btn-primary">View / Download</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>
+
+<div class="card" style="display:flex; gap: 24px; flex-wrap: wrap;">
+    <form asp-action="Approve" asp-route-id="@Model.Id" method="post" style="flex:1; min-width: 260px;">
+        @Html.AntiForgeryToken()
+        <h3>Approve & Assign Level</h3>
+        <div style="margin-bottom: 10px;">
+            <label>Medic Level</label><br />
+            <select name="level" required style="width:100%;">
+                <option value="@MedicLevel.FirstAider">First Aider</option>
+                <option value="@MedicLevel.Nurse">Nurse</option>
+                <option value="@MedicLevel.Doctor">Doctor</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 12px;">
+            <label>Notes (optional)</label><br />
+            <input type="text" name="notes" style="width:100%; box-sizing:border-box;" />
+        </div>
+        <button type="submit" class="btn btn-success">Approve Medic</button>
+    </form>
+
+    <form asp-action="Reject" asp-route-id="@Model.Id" method="post" style="flex:1; min-width: 260px;">
+        @Html.AntiForgeryToken()
+        <h3>Reject Application</h3>
+        <div style="margin-bottom: 12px;">
+            <label>Rejection Reason (required)</label><br />
+            <textarea name="reason" rows="3" required style="width:100%; box-sizing:border-box;"></textarea>
+        </div>
+        <button type="submit" class="btn btn-danger">Reject Medic</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Decision History</h3>
+    @if (!auditLogs.Any())
+    {
+        <p>No decisions recorded yet.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>When (UTC)</th>
+                    <th>Admin</th>
+                    <th>Action</th>
+                    <th>Level</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var log in auditLogs)
+            {
+                <tr>
+                    <td>@log.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@log.AdminUser.Email</td>
+                    <td>@log.Action</td>
+                    <td>@(log.AssignedLevel ?? "-")</td>
+                    <td>@(log.Notes ?? "-")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>

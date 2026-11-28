@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Admin Login";
+}
+
+<div class="card" style="max-width: 420px; margin: 40px auto;">
+    <h2>Admin Sign In</h2>
+    @if (ViewBag.Error is string err)
+    {
+        <div class="alert-error">@err</div>
+    }
+    <form asp-area="Admin" asp-controller="Account" asp-action="Login" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+        <div style="margin-bottom: 12px;">
+            <label>Email</label><br />
+            <input type="email" name="email" required style="width: 100%; box-sizing: border-box;" />
+        </div>
+        <div style="margin-bottom: 16px;">
+            <label>Password</label><br />
+            <input type="password" name="password" required style="width: 100%; box-sizing: border-box;" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+    </form>
+</div>

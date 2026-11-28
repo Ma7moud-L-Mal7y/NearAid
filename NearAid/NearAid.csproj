@@ -75,4 +75,8 @@
 		<PackageReference Include="Plugin.Firebase.CloudMessaging" Version="4.0.1" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <ProjectReference Include="..\NearAid.Shared\NearAid.Shared.csproj" />
+	</ItemGroup>
+
 </Project>

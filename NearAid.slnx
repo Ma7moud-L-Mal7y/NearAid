@@ -1,4 +1,6 @@
 <Solution>
   <Project Path="NearAid.Api/NearAid.Api.csproj" />
+  <Project Path="NearAid.Shared/NearAid.Shared.csproj" />
+  <Project Path="NearAid.Tests/NearAid.Tests.csproj" />
   <Project Path="NearAid/NearAid.csproj" />
 </Solution>
