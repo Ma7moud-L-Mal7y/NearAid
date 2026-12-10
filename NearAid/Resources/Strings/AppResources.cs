@@ -78,6 +78,18 @@ public static class AppResources
     public static string Alert_Accept => Get(nameof(Alert_Accept));
     public static string Alert_Decline => Get(nameof(Alert_Decline));
 
+    public static string Medic_AlertIncoming => Get(nameof(Medic_AlertIncoming));
+    public static string Medic_AlertDistance => Get(nameof(Medic_AlertDistance));
+    public static string Medic_AlertElapsed => Get(nameof(Medic_AlertElapsed));
+    public static string Medic_AlertAccepted => Get(nameof(Medic_AlertAccepted));
+    public static string Medic_AlertDeclined => Get(nameof(Medic_AlertDeclined));
+    public static string Medic_AlertNoLongerActive => Get(nameof(Medic_AlertNoLongerActive));
+    public static string Medic_AlertAlreadyTaken => Get(nameof(Medic_AlertAlreadyTaken));
+    public static string Medic_AlertCancelled => Get(nameof(Medic_AlertCancelled));
+    public static string Medic_SimulateAlert => Get(nameof(Medic_SimulateAlert));
+    public static string Medic_SimulateTaken => Get(nameof(Medic_SimulateTaken));
+    public static string Medic_SimulateCancelled => Get(nameof(Medic_SimulateCancelled));
+
     public static string Profile_Back => Get(nameof(Profile_Back));
     public static string Profile_Title => Get(nameof(Profile_Title));
     public static string Profile_Settings => Get(nameof(Profile_Settings));
@@ -123,4 +135,12 @@ public static class AppResources
     public static string MedicStatus_EnRoute => Get(nameof(MedicStatus_EnRoute));
     public static string MedicStatus_Arrived => Get(nameof(MedicStatus_Arrived));
     public static string MedicStatus_Close => Get(nameof(MedicStatus_Close));
+
+    public static string MedicStatus_LocationPlaceholder => Get(nameof(MedicStatus_LocationPlaceholder));
+    public static string MedicStatus_EnRouteConfirmed => Get(nameof(MedicStatus_EnRouteConfirmed));
+    public static string MedicStatus_ArrivedConfirmed => Get(nameof(MedicStatus_ArrivedConfirmed));
+    public static string MedicStatus_CancelNoPenalty => Get(nameof(MedicStatus_CancelNoPenalty));
+    public static string MedicStatus_CancelTitle => Get(nameof(MedicStatus_CancelTitle));
+    public static string MedicStatus_CancelBody => Get(nameof(MedicStatus_CancelBody));
+    public static string MedicStatus_CancelConfirm => Get(nameof(MedicStatus_CancelConfirm));
 }

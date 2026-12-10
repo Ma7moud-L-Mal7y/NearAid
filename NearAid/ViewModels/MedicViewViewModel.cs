@@ -1,43 +1,103 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NearAid.Resources.Strings;
 using NearAid.Services;
+using NearAid.Shared.Services;
 
 namespace NearAid.ViewModels;
 
-public partial class MedicViewViewModel : ObservableObject
+public partial class MedicViewViewModel : ObservableObject, IDisposable
 {
     private readonly INavigationService _navigation;
     private readonly ISessionService _session;
+    private readonly IAlertService _alerts;
+    private readonly IDialogService _dialogs;
+    private IDispatcherTimer? _timer;
 
-    public MedicViewViewModel(INavigationService navigation, ISessionService session)
+    public MedicViewViewModel(INavigationService navigation, ISessionService session, IAlertService alerts, IDialogService dialogs)
     {
         _navigation = navigation;
         _session = session;
+        _alerts = alerts;
+        _dialogs = dialogs;
+        _alerts.IncomingAlert += OnIncomingAlert;
+        _alerts.AlertChanged += OnAlertChanged;
     }
 
-    // Which side of the Bystander/Medic switch is selected on this page.
     public bool IsBystanderMode => false;
     public bool IsMedicMode => true;
-
-    /// <summary>First letter of the signed-in user's name (from SecureStorage).</summary>
     public string Initial => _session.IsSignedIn && !string.IsNullOrEmpty(_session.UserName)
         ? _session.UserName[..1].ToUpperInvariant()
         : "?";
 
-    // --- Upcoming alert panel (a state of this page, not a separate page) ---
-    // Set _hasAlert to true here to preview the panel until alerts arrive from SignalR/FCM.
-    [ObservableProperty]
-    private bool _hasAlert;
+    public bool IsDebugBuild =>
+#if DEBUG
+        true;
+#else
+        false;
+#endif
 
-    [ObservableProperty]
-    private string _alertDistance = string.Empty;
+    [ObservableProperty] private bool _hasAlert;
+    [ObservableProperty] private int _alertId;
+    [ObservableProperty] private string _alertTypeIcon = "🚑";
+    [ObservableProperty] private string _alertTypeLabel = string.Empty;
+    [ObservableProperty] private string _alertDistance = string.Empty;
+    [ObservableProperty] private string _alertElapsed = "00:00";
+    [ObservableProperty] private string _actionMessage = string.Empty;
+    [ObservableProperty] private bool _isBusy;
+    public bool HasActionMessage => !string.IsNullOrWhiteSpace(ActionMessage);
 
-    [ObservableProperty]
-    private string _alertEstimatedTime = string.Empty;
+    partial void OnActionMessageChanged(string value) => OnPropertyChanged(nameof(HasActionMessage));
+
+    public void StartTimer(IDispatcher dispatcher)
+    {
+        if (_timer is not null) return;
+        _timer = dispatcher.CreateTimer();
+        _timer.Interval = TimeSpan.FromSeconds(1);
+        _timer.Tick += (_, _) => UpdateElapsed();
+        _timer.Start();
+    }
+
+    private DateTime _createdAtUtc;
+
+    private void OnIncomingAlert(IncomingAlertEvent incoming)
+    {
+        RunOnMain(() =>
+        {
+            AlertId = incoming.AlertId;
+            _createdAtUtc = incoming.CreatedAt == default ? DateTime.UtcNow : incoming.CreatedAt;
+            AlertDistance = $"~{Math.Max(50, (int)incoming.DistanceMeters)} m";
+            AlertTypeLabel = GetTypeLabel(incoming.EmergencyType);
+            AlertTypeIcon = GetTypeIcon(incoming.EmergencyType);
+            ActionMessage = string.Empty;
+            HasAlert = true;
+            UpdateElapsed();
+        });
+    }
+
+    private void OnAlertChanged(NearAid.Shared.DTOs.AlertResponse alert)
+    {
+        if (alert.AlertId != AlertId) return;
+        RunOnMain(() =>
+        {
+            if (alert.Status is Shared.Enums.AlertStatus.Cancelled or Shared.Enums.AlertStatus.Closed or Shared.Enums.AlertStatus.FalseAlarm)
+            {
+                HasAlert = false;
+                ActionMessage = AppResources.Medic_AlertNoLongerActive;
+            }
+        });
+    }
+
+    private void UpdateElapsed()
+    {
+        if (!HasAlert) return;
+        var elapsed = DateTime.UtcNow - _createdAtUtc;
+        if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
+        AlertElapsed = elapsed.ToString(@"mm\:ss");
+    }
 
     [RelayCommand]
-    private Task OpenProfile() =>
-        _navigation.GoToAsync(_session.IsSignedIn ? Routes.Profile : Routes.SignUp);
+    private Task OpenProfile() => _navigation.GoToAsync(_session.IsSignedIn ? Routes.Profile : Routes.SignUp);
 
     [RelayCommand]
     private Task ShowBystander() => _navigation.GoToAsync($"//{Routes.Help}");
@@ -48,15 +108,99 @@ public partial class MedicViewViewModel : ObservableObject
     [RelayCommand]
     private async Task AcceptAlert()
     {
-        // Module C: navigate to the medic status page after accepting.
-        // TODO: first-accept-wins call to the API; then reveal the requester's location.
-        HasAlert = false;
-        await _navigation.GoToAsync(Routes.MedicStatus);
+        if (IsBusy || AlertId <= 0) return;
+        IsBusy = true;
+        try
+        {
+            var result = await _alerts.AcceptAlertAsync(AlertId);
+            if (!result.Success)
+            {
+                ActionMessage = result.Message ?? AppResources.Medic_AlertNoLongerActive;
+                HasAlert = false;
+                return;
+            }
+            ActionMessage = AppResources.Medic_AlertAccepted;
+            HasAlert = false;
+            await _navigation.GoToAsync($"{Routes.MedicStatus}?alertId={AlertId}");
+        }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand]
-    private void DeclineAlert()
+    private async Task DeclineAlert()
     {
-        HasAlert = false; // TODO: tell the server the medic declined.
+        if (IsBusy || AlertId <= 0) return;
+        IsBusy = true;
+        try
+        {
+            var result = await _alerts.DeclineAlertAsync(AlertId);
+            HasAlert = false;
+            ActionMessage = result.Success ? AppResources.Medic_AlertDeclined : (result.Message ?? AppResources.Medic_AlertNoLongerActive);
+        }
+        finally { IsBusy = false; }
+    }
+
+#if DEBUG
+    [RelayCommand]
+    private void SimulateIncomingAlert()
+    {
+        if (_alerts is MockAlertService mock)
+            mock.SimulateIncomingAlert("Breathing");
+        else
+            ActionMessage = "Mock alerts are disabled.";
+    }
+
+    [RelayCommand]
+    private void SimulateTakenAlert()
+    {
+        if (_alerts is MockAlertService mock)
+        {
+            if (AlertId <= 0) { mock.SimulateIncomingAlert("Other"); AlertId = 0; }
+            if (AlertId > 0) mock.SimulateAlertTaken(AlertId);
+            ActionMessage = AppResources.Medic_AlertAlreadyTaken;
+            HasAlert = false;
+        }
+    }
+
+    [RelayCommand]
+    private void SimulateCancelledAlert()
+    {
+        if (_alerts is MockAlertService mock)
+        {
+            if (AlertId <= 0) mock.SimulateIncomingAlert("Other");
+            if (AlertId > 0) mock.SimulateAlertCancelled(AlertId);
+            ActionMessage = AppResources.Medic_AlertCancelled;
+            HasAlert = false;
+        }
+    }
+#endif
+
+    private static string GetTypeLabel(string? type) => (type ?? "").ToLowerInvariant() switch
+    {
+        "breathing" => AppResources.Request_TypeBreathing,
+        "injury" => AppResources.Request_TypeInjury,
+        "unconscious" => AppResources.Request_TypeUnconscious,
+        _ => AppResources.Request_TypeOther
+    };
+
+    private static string GetTypeIcon(string? type) => (type ?? "").ToLowerInvariant() switch
+    {
+        "breathing" => "🫁",
+        "injury" => "🩹",
+        "unconscious" => "⚠️",
+        _ => "🚑"
+    };
+
+    private static void RunOnMain(Action action)
+    {
+        try { if (MainThread.IsMainThread) { action(); return; } MainThread.BeginInvokeOnMainThread(action); }
+        catch { action(); }
+    }
+
+    public void Dispose()
+    {
+        _alerts.IncomingAlert -= OnIncomingAlert;
+        _alerts.AlertChanged -= OnAlertChanged;
+        _timer?.Stop();
     }
 }

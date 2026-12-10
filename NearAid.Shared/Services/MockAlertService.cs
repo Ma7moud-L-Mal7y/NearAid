@@ -5,7 +5,6 @@ namespace NearAid.Shared.Services;
 
 /// <summary>
 /// In-app mock alert lifecycle for demo/testing without backend.
-/// Progression: Searching -> Accepted -> EnRoute -> Arrived -> Closed.
 /// </summary>
 public class MockAlertService : IAlertService, IDisposable
 {
@@ -18,6 +17,7 @@ public class MockAlertService : IAlertService, IDisposable
     public string MockMedicName { get; set; } = "Nearby medic";
 
     public event Action<AlertResponse>? AlertChanged;
+    public event Action<IncomingAlertEvent>? IncomingAlert;
 
     public Task<AlertResponse> CreateAlertAsync(double latitude, double longitude, string? notes = null, CancellationToken ct = default)
     {
@@ -42,8 +42,45 @@ public class MockAlertService : IAlertService, IDisposable
         }
 
         Raise(alert);
+        RaiseIncoming(alert);
         return Task.FromResult(Clone(alert));
     }
+
+    /// <summary>DEBUG/demo helper: simulate an incoming alert for the medic view.</summary>
+    public AlertResponse SimulateIncomingAlert(string emergencyType = "Other", double distanceMeters = 240)
+    {
+        AlertResponse alert;
+        lock (_gate)
+        {
+            var id = ++_nextId;
+            alert = new AlertResponse
+            {
+                AlertId = id,
+                Status = AlertStatus.Searching,
+                SearchStep = 1,
+                CurrentRadiusMeters = 300,
+                RequesterLat = 30.0444,
+                RequesterLon = 31.2357,
+                Notes = emergencyType,
+                CreatedAt = DateTime.UtcNow,
+                IsLocationDeleted = false
+            };
+            _alerts[id] = alert;
+        }
+        Raise(alert);
+        IncomingAlert?.Invoke(new IncomingAlertEvent
+        {
+            AlertId = alert.AlertId,
+            EmergencyType = emergencyType,
+            DistanceMeters = distanceMeters,
+            CreatedAt = alert.CreatedAt
+        });
+        return Clone(alert);
+    }
+
+    /// <summary>DEBUG/demo helper: force an alert into already-taken/cancelled states.</summary>
+    public void SimulateAlertTaken(int id) => ForceTerminal(id, AlertStatus.Accepted, taken: true);
+    public void SimulateAlertCancelled(int id) => ForceTerminal(id, AlertStatus.Cancelled, taken: false);
 
     public Task<AlertResponse?> GetAlertAsync(int id, CancellationToken ct = default)
     {
@@ -53,28 +90,60 @@ public class MockAlertService : IAlertService, IDisposable
         }
     }
 
-    public Task<AlertResponse> AcceptAlertAsync(int id, CancellationToken ct = default)
-        => TransitionAsync(id, AlertStatus.Accepted, a =>
-        {
-            a.AcceptedMedicId = "mock-medic";
-            a.AcceptedMedicName = MockMedicName;
-            a.AcceptedAt = DateTime.UtcNow;
-        });
-
-    public Task<AlertResponse> DeclineAlertAsync(int id, CancellationToken ct = default)
+    public Task<AlertActionResult> AcceptAlertAsync(int id, CancellationToken ct = default)
     {
         lock (_gate)
         {
-            if (!_alerts.TryGetValue(id, out var alert)) throw new InvalidOperationException("Alert not found.");
-            // Keep searching; real backend would re-route to next medic.
+            if (!_alerts.TryGetValue(id, out var alert))
+                return Task.FromResult(AlertActionResult.Fail("Alert not found."));
+
+            if (alert.Status is AlertStatus.Cancelled or AlertStatus.Closed or AlertStatus.FalseAlarm)
+                return Task.FromResult(AlertActionResult.Fail("This alert is no longer active.", Clone(alert)));
+
+            if (alert.Status is AlertStatus.Accepted or AlertStatus.EnRoute or AlertStatus.Arrived && alert.AcceptedMedicId != "mock-medic")
+                return Task.FromResult(AlertActionResult.Fail("This alert was already taken by another medic.", Clone(alert)));
+
+            if (alert.Status == AlertStatus.Accepted && alert.AcceptedMedicId == "mock-medic")
+                return Task.FromResult(AlertActionResult.Ok(Clone(alert)));
+
+            if (alert.Status is not (AlertStatus.Searching or AlertStatus.Created))
+                return Task.FromResult(AlertActionResult.Fail("This alert can no longer be accepted.", Clone(alert)));
+
+            CancelProgression(id);
+            alert.Status = AlertStatus.Accepted;
+            alert.AcceptedMedicId = "mock-medic";
+            alert.AcceptedMedicName = MockMedicName;
+            alert.AcceptedAt = DateTime.UtcNow;
             _alerts[id] = alert;
             Raise(alert);
-            return Task.FromResult(Clone(alert));
+            return Task.FromResult(AlertActionResult.Ok(Clone(alert)));
+        }
+    }
+
+    public Task<AlertActionResult> DeclineAlertAsync(int id, CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            if (!_alerts.TryGetValue(id, out var alert))
+                return Task.FromResult(AlertActionResult.Fail("Alert not found."));
+
+            if (alert.Status is AlertStatus.Cancelled or AlertStatus.Closed or AlertStatus.FalseAlarm)
+                return Task.FromResult(AlertActionResult.Fail("This alert is no longer active.", Clone(alert)));
+
+            if (alert.Status is AlertStatus.Accepted or AlertStatus.EnRoute or AlertStatus.Arrived)
+                return Task.FromResult(AlertActionResult.Fail("This alert was already taken by another medic.", Clone(alert)));
+
+            // Decline locally: keep alert available for others; requester flow continues.
+            return Task.FromResult(AlertActionResult.Ok(Clone(alert)));
         }
     }
 
     public Task<AlertResponse> MarkEnRouteAsync(int id, CancellationToken ct = default)
-        => TransitionAsync(id, AlertStatus.EnRoute);
+        => TransitionAsync(id, AlertStatus.EnRoute, a =>
+        {
+            a.AcceptedMedicId ??= "mock-medic";
+            a.AcceptedMedicName ??= MockMedicName;
+        });
 
     public Task<AlertResponse> MarkArrivedAsync(int id, CancellationToken ct = default)
         => TransitionAsync(id, AlertStatus.Arrived);
@@ -95,6 +164,7 @@ public class MockAlertService : IAlertService, IDisposable
         {
             if (!_alerts.TryGetValue(id, out var found)) throw new InvalidOperationException("Alert not found.");
             alert = found;
+            CancelProgression(id);
             alert.Status = status;
             mutate?.Invoke(alert);
             _alerts[id] = alert;
@@ -182,6 +252,33 @@ public class MockAlertService : IAlertService, IDisposable
         if (snapshot is not null) Raise(snapshot);
     }
 
+    private void ForceTerminal(int id, AlertStatus status, bool taken)
+    {
+        AlertResponse? snapshot = null;
+        lock (_gate)
+        {
+            if (!_alerts.TryGetValue(id, out var alert)) return;
+            CancelProgression(id);
+            alert.Status = status;
+            if (taken)
+            {
+                alert.AcceptedMedicId = "other-medic";
+                alert.AcceptedMedicName = "Another medic";
+                alert.AcceptedAt = DateTime.UtcNow;
+            }
+            else
+            {
+                alert.ClosedAt = DateTime.UtcNow;
+                alert.RequesterLat = null;
+                alert.RequesterLon = null;
+                alert.IsLocationDeleted = true;
+            }
+            _alerts[id] = alert;
+            snapshot = Clone(alert);
+        }
+        if (snapshot is not null) Raise(snapshot);
+    }
+
     private void CancelProgression(int id)
     {
         if (_progressions.TryGetValue(id, out var cts))
@@ -193,6 +290,13 @@ public class MockAlertService : IAlertService, IDisposable
     }
 
     private void Raise(AlertResponse alert) => AlertChanged?.Invoke(Clone(alert));
+    private void RaiseIncoming(AlertResponse alert) => IncomingAlert?.Invoke(new IncomingAlertEvent
+    {
+        AlertId = alert.AlertId,
+        EmergencyType = string.IsNullOrWhiteSpace(alert.Notes) ? "Other" : alert.Notes!,
+        DistanceMeters = 240,
+        CreatedAt = alert.CreatedAt
+    });
 
     private static AlertResponse Clone(AlertResponse a) => new()
     {

@@ -66,6 +66,18 @@
   <data name="Alert_Accept" xml:space="preserve"><value>Accept</value></data>
   <data name="Alert_Decline" xml:space="preserve"><value>Decline</value></data>
 
+  <data name="Medic_AlertIncoming" xml:space="preserve"><value>Incoming emergency</value></data>
+  <data name="Medic_AlertDistance" xml:space="preserve"><value>Distance</value></data>
+  <data name="Medic_AlertElapsed" xml:space="preserve"><value>Elapsed</value></data>
+  <data name="Medic_AlertAccepted" xml:space="preserve"><value>Alert accepted. Go to the person now.</value></data>
+  <data name="Medic_AlertDeclined" xml:space="preserve"><value>Alert declined.</value></data>
+  <data name="Medic_AlertNoLongerActive" xml:space="preserve"><value>This alert is no longer active.</value></data>
+  <data name="Medic_AlertAlreadyTaken" xml:space="preserve"><value>This alert was already taken by another medic.</value></data>
+  <data name="Medic_AlertCancelled" xml:space="preserve"><value>This alert was cancelled.</value></data>
+  <data name="Medic_SimulateAlert" xml:space="preserve"><value>Simulate incoming alert (debug)</value></data>
+  <data name="Medic_SimulateTaken" xml:space="preserve"><value>Simulate already taken (debug)</value></data>
+  <data name="Medic_SimulateCancelled" xml:space="preserve"><value>Simulate cancelled (debug)</value></data>
+
   <data name="Profile_Back" xml:space="preserve"><value>Back to map</value></data>
   <data name="Profile_Title" xml:space="preserve"><value>Your profile</value></data>
   <data name="Profile_Settings" xml:space="preserve"><value>Settings</value></data>
@@ -110,4 +122,12 @@
   <data name="MedicStatus_EnRoute" xml:space="preserve"><value>I'm on my way</value></data>
   <data name="MedicStatus_Arrived" xml:space="preserve"><value>I've arrived</value></data>
   <data name="MedicStatus_Close" xml:space="preserve"><value>Close alert</value></data>
+
+  <data name="MedicStatus_LocationPlaceholder" xml:space="preserve"><value>Approximate location shown. Exact location will appear after map integration.</value></data>
+  <data name="MedicStatus_EnRouteConfirmed" xml:space="preserve"><value>Status updated: en route.</value></data>
+  <data name="MedicStatus_ArrivedConfirmed" xml:space="preserve"><value>Status updated: arrived.</value></data>
+  <data name="MedicStatus_CancelNoPenalty" xml:space="preserve"><value>Cancel (no penalty)</value></data>
+  <data name="MedicStatus_CancelTitle" xml:space="preserve"><value>Cancel response?</value></data>
+  <data name="MedicStatus_CancelBody" xml:space="preserve"><value>You can cancel without penalty. The alert will return to searching if needed.</value></data>
+  <data name="MedicStatus_CancelConfirm" xml:space="preserve"><value>Cancel response</value></data>
 </root>
