@@ -51,4 +51,70 @@ public class MockAlertServiceTests
         Assert.Contains(AlertStatus.Arrived, seen);
         Assert.Contains(AlertStatus.Closed, seen);
     }
+
+    [Fact]
+    public async Task AcceptAlertAsync_ReturnsSuccessAndSetsAccepted()
+    {
+        var svc = new MockAlertService { StepDelay = TimeSpan.FromHours(1) };
+        var created = await svc.CreateAlertAsync(30.1, 31.2);
+
+        var result = await svc.AcceptAlertAsync(created.AlertId);
+
+        Assert.True(result.Success);
+        Assert.Equal(AlertStatus.Accepted, result.Alert!.Status);
+        Assert.Equal("mock-medic", result.Alert.AcceptedMedicId);
+    }
+
+    [Fact]
+    public async Task AcceptAlertAsync_WhenTaken_ReturnsFailure()
+    {
+        var svc = new MockAlertService { StepDelay = TimeSpan.FromHours(1) };
+        var created = await svc.CreateAlertAsync(30.1, 31.2);
+        svc.SimulateAlertTaken(created.AlertId);
+
+        var result = await svc.AcceptAlertAsync(created.AlertId);
+
+        Assert.False(result.Success);
+        Assert.Contains("another medic", result.Message!, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task AcceptAlertAsync_WhenCancelled_ReturnsFailure()
+    {
+        var svc = new MockAlertService { StepDelay = TimeSpan.FromHours(1) };
+        var created = await svc.CreateAlertAsync(30.1, 31.2);
+        svc.SimulateAlertCancelled(created.AlertId);
+
+        var result = await svc.AcceptAlertAsync(created.AlertId);
+
+        Assert.False(result.Success);
+        Assert.Contains("no longer active", result.Message!, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void SimulateIncomingAlert_RaisesIncomingEvent()
+    {
+        var svc = new MockAlertService { StepDelay = TimeSpan.FromHours(1) };
+        IncomingAlertEvent? received = null;
+        svc.IncomingAlert += e => received = e;
+
+        var alert = svc.SimulateIncomingAlert("Breathing", 150);
+
+        Assert.NotNull(received);
+        Assert.Equal(alert.AlertId, received!.AlertId);
+        Assert.Equal("Breathing", received.EmergencyType);
+        Assert.Equal(150, received.DistanceMeters);
+    }
+
+    [Fact]
+    public async Task DeclineAlertAsync_WhenTaken_ReturnsFailure()
+    {
+        var svc = new MockAlertService { StepDelay = TimeSpan.FromHours(1) };
+        var created = await svc.CreateAlertAsync(30.1, 31.2);
+        svc.SimulateAlertTaken(created.AlertId);
+
+        var result = await svc.DeclineAlertAsync(created.AlertId);
+
+        Assert.False(result.Success);
+    }
 }
