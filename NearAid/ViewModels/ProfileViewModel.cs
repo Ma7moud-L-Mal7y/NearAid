@@ -11,33 +11,34 @@ public partial class ProfileViewModel : ObservableObject
     private readonly ISessionService _session;
     private readonly ICheckInService _checkIn;
     private readonly ILocationService _location;
+    private readonly IAvailabilityApi _availabilityApi;
+    private readonly IAuthService _auth;
 
     public ProfileViewModel(
         INavigationService navigation,
         ISessionService session,
         ICheckInService checkIn,
-        ILocationService location)
+        ILocationService location,
+        IAvailabilityApi availabilityApi,
+        IAuthService auth)
     {
         _navigation = navigation;
         _session = session;
         _checkIn = checkIn;
         _location = location;
+        _availabilityApi = availabilityApi;
+        _auth = auth;
         _isAvailable = _checkIn.IsRunning;
     }
 
-    /// <summary>First letter of the signed-in user's name (from SecureStorage).</summary>
-    public string Initial => string.IsNullOrEmpty(_session.UserName)
-        ? "?"
-        : _session.UserName[..1].ToUpperInvariant();
+    public string Initial => string.IsNullOrWhiteSpace(_session.UserName) ? "?" : _session.UserName[..1].ToUpperInvariant();
 
-    // Module B: availability lasts only for the current hour.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAvailableUntil))]
     [NotifyPropertyChangedFor(nameof(AvailableUntilText))]
     private bool _isAvailable;
 
     public bool HasAvailableUntil => IsAvailable;
-
     public string AvailableUntilText
     {
         get
@@ -48,55 +49,117 @@ public partial class ProfileViewModel : ObservableObject
         }
     }
 
-    /// <summary>
-    /// Called by the MVVM toolkit when <see cref="IsAvailable"/> changes.
-    /// Starts or stops the hourly check-in notification cycle and requests
-    /// location permission when needed.
-    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasError))]
+    private string _errorMessage = string.Empty;
+
+    public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
+
     partial void OnIsAvailableChanged(bool value)
     {
-        if (value)
-        {
-            // Fire-and-forget: request location then start the check-in cycle.
-            _ = StartAvailabilityAsync();
-        }
-        else
-        {
-            _checkIn.StopCheckIn();
-        }
+        _ = value ? StartAvailabilityAsync() : StopAvailabilityAsync();
     }
 
     private async Task StartAvailabilityAsync()
     {
+        ErrorMessage = string.Empty;
+
+        if (!_session.IsSignedIn)
+        {
+            ErrorMessage = "Please sign in again.";
+            IsAvailable = false;
+            return;
+        }
+
         var granted = await _location.RequestLocationPermissionAsync();
         if (!granted)
         {
-            // Permission denied: revert the toggle.
+            ErrorMessage = "Location permission is required.";
+            IsAvailable = false;
+            return;
+        }
+
+        var location = await _location.GetCurrentLocationAsync();
+        if (location is null)
+        {
+            ErrorMessage = "Could not get your current location.";
+            IsAvailable = false;
+            return;
+        }
+
+        var result = await _availabilityApi.UpdateAvailabilityAsync(location.Value.Latitude, location.Value.Longitude, true);
+        if (!result.Success)
+        {
+            ErrorMessage = result.ErrorMessage ?? "Could not update availability.";
+            if (result.Unauthorized)
+            {
+                await _auth.SignOutAsync();
+                await _navigation.GoToAsync(Routes.SignIn);
+            }
             IsAvailable = false;
             return;
         }
 
         _checkIn.StartCheckIn();
+        await MaybePromptBatteryOptimizationAsync();
     }
 
-    [RelayCommand]
-    private Task GoBack() => _navigation.GoToAsync("..");
-
-    [RelayCommand]
-    private void OpenSettings()
+    private async Task StopAvailabilityAsync()
     {
-        // TODO: settings page (not designed yet).
+        ErrorMessage = string.Empty;
+        _checkIn.StopCheckIn();
+
+        var location = await _location.GetCurrentLocationAsync();
+        var lat = location?.Latitude ?? 0;
+        var lon = location?.Longitude ?? 0;
+        var result = await _availabilityApi.UpdateAvailabilityAsync(lat, lon, false);
+        if (!result.Success && result.Unauthorized)
+        {
+            await _auth.SignOutAsync();
+            await _navigation.GoToAsync(Routes.SignIn);
+        }
     }
 
-    [RelayCommand]
-    private void OpenAccessibility()
+    private static Task MaybePromptBatteryOptimizationAsync()
     {
-        // TODO: accessibility settings (not designed yet).
+#if ANDROID
+        const string promptedKey = "battery_opt_prompted";
+        if (Preferences.Default.Get(promptedKey, false))
+            return Task.CompletedTask;
+
+        Preferences.Default.Set(promptedKey, true);
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            try
+            {
+                var context = global::Android.App.Application.Context;
+                var pm = (global::Android.OS.PowerManager?)context.GetSystemService(global::Android.Content.Context.PowerService);
+                if (pm?.IsIgnoringBatteryOptimizations(context.PackageName) == true)
+                    return;
+
+                var intent = new global::Android.Content.Intent(global::Android.Provider.Settings.ActionRequestIgnoreBatteryOptimizations);
+                intent.SetData(global::Android.Net.Uri.Parse($"package:{context.PackageName}"));
+                intent.AddFlags(global::Android.Content.ActivityFlags.NewTask);
+                context.StartActivity(intent);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[BatteryOpt] Prompt failed: {ex.Message}");
+            }
+        });
+#endif
+        return Task.CompletedTask;
     }
 
+    [RelayCommand] private Task GoBack() => _navigation.GoToAsync("..");
+    [RelayCommand] private void OpenSettings() { }
+    [RelayCommand] private void OpenAccessibility() { }
+    [RelayCommand] private void AddCertification() { }
+
     [RelayCommand]
-    private void AddCertification()
+    private async Task SignOut()
     {
-        // TODO: add a certification (shares logic with the Authentication page).
+        await _auth.SignOutAsync();
+        await _navigation.GoToAsync($"//{Routes.Help}");
     }
 }

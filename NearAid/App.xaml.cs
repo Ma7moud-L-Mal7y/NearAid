@@ -1,4 +1,4 @@
-﻿using NearAid.Services;
+using NearAid.Services;
 #if ANDROID
 using Plugin.Firebase.CloudMessaging;
 #endif
@@ -21,7 +21,6 @@ public partial class App : Application
 	{
 		base.OnStart();
 
-		// Restore a previously saved session so the user stays signed in across restarts.
 		var services = IPlatformApplication.Current?.Services;
 		var session = services?.GetService<ISessionService>();
 		var signalR = services?.GetService<ISignalRService>();
@@ -31,7 +30,7 @@ public partial class App : Application
 		{
 			await session.LoadSessionAsync();
 
-			if (session.IsSignedIn && !string.IsNullOrEmpty(session.Token) && signalR is not null)
+			if (session.IsSignedIn && !string.IsNullOrWhiteSpace(session.Token) && signalR is not null)
 			{
 				try
 				{
@@ -53,9 +52,9 @@ public partial class App : Application
 			CrossFirebaseCloudMessaging.Current.TokenChanged += async (_, e) =>
 			{
 				LogFcm($"TokenChanged: {e.Token}");
-				if (deviceTokens is not null && session?.IsSignedIn == true)
+				if (deviceTokens is not null && session?.IsSignedIn == true && !string.IsNullOrWhiteSpace(session.Token))
 				{
-					await deviceTokens.RegisterTokenAsync(e.Token);
+					await deviceTokens.RegisterCurrentTokenAsync(session.Token);
 				}
 			};
 			CrossFirebaseCloudMessaging.Current.NotificationReceived += (_, e) =>
@@ -67,9 +66,9 @@ public partial class App : Application
 			var token = await CrossFirebaseCloudMessaging.Current.GetTokenAsync();
 			LogFcm($"Device Token: {token}");
 
-			if (!string.IsNullOrWhiteSpace(token) && deviceTokens is not null && session?.IsSignedIn == true)
+			if (!string.IsNullOrWhiteSpace(token) && deviceTokens is not null && session?.IsSignedIn == true && !string.IsNullOrWhiteSpace(session.Token))
 			{
-				await deviceTokens.RegisterTokenAsync(token);
+				await deviceTokens.RegisterCurrentTokenAsync(session.Token);
 			}
 		}
 		catch (Exception ex)
@@ -83,7 +82,7 @@ public partial class App : Application
 	private static void LogFcm(string message)
 	{
 		System.Diagnostics.Debug.WriteLine($"[NearAid.FCM] {message}");
-		Android.Util.Log.Info("NearAid.FCM", message);
+		global::Android.Util.Log.Info("NearAid.FCM", message);
 	}
 #endif
 }
