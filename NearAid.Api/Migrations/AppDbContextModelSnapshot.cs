@@ -293,6 +293,68 @@ namespace NearAid.Api.Migrations
                     b.ToTable("DeviceTokens");
                 });
 
+            modelBuilder.Entity("NearAid.Api.Data.EmergencyAlert", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AcceptedMedicId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CancellationReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CurrentRadiusMeters")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("LastExpandedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Point>("Location")
+                        .HasColumnType("geography (point)");
+
+                    b.Property<DateTime?>("LocationDeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RequesterId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("SearchStep")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcceptedMedicId");
+
+                    b.HasIndex("Location");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Location"), "GIST");
+
+                    b.HasIndex("RequesterId");
+
+                    b.ToTable("EmergencyAlerts");
+                });
+
             modelBuilder.Entity("NearAid.Api.Data.MedicDocument", b =>
                 {
                     b.Property<int>("Id")
@@ -336,6 +398,12 @@ namespace NearAid.Api.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("boolean");
 
                     b.Property<Point>("Location")
                         .IsRequired()
@@ -474,6 +542,23 @@ namespace NearAid.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("NearAid.Api.Data.EmergencyAlert", b =>
+                {
+                    b.HasOne("NearAid.Api.Data.ApplicationUser", "AcceptedMedic")
+                        .WithMany()
+                        .HasForeignKey("AcceptedMedicId");
+
+                    b.HasOne("NearAid.Api.Data.ApplicationUser", "Requester")
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AcceptedMedic");
+
+                    b.Navigation("Requester");
                 });
 
             modelBuilder.Entity("NearAid.Api.Data.MedicDocument", b =>

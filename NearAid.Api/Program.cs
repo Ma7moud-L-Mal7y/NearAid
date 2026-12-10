@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using NearAid.Api.Hubs;
 using NearAid.Api.Data;
 using NearAid.Api.Services;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -134,6 +135,7 @@ if (app.Environment.IsDevelopment())
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
     await DbSeeder.SeedAsync(scope.ServiceProvider, builder.Configuration, app.Environment);
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
