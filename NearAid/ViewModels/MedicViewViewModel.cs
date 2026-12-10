@@ -140,12 +140,15 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
         finally { IsBusy = false; }
     }
 
-#if DEBUG
     [RelayCommand]
     private void SimulateIncomingAlert()
     {
+        if (!IsDebugBuild) return;
         if (_alerts is MockAlertService mock)
-            mock.SimulateIncomingAlert("Breathing");
+        {
+            var alert = mock.SimulateIncomingAlert("Breathing");
+            AlertId = alert.AlertId;
+        }
         else
             ActionMessage = "Mock alerts are disabled.";
     }
@@ -153,10 +156,11 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void SimulateTakenAlert()
     {
+        if (!IsDebugBuild) return;
         if (_alerts is MockAlertService mock)
         {
-            if (AlertId <= 0) { mock.SimulateIncomingAlert("Other"); AlertId = 0; }
-            if (AlertId > 0) mock.SimulateAlertTaken(AlertId);
+            if (AlertId <= 0) { var a = mock.SimulateIncomingAlert("Other"); AlertId = a.AlertId; }
+            mock.SimulateAlertTaken(AlertId);
             ActionMessage = AppResources.Medic_AlertAlreadyTaken;
             HasAlert = false;
         }
@@ -165,15 +169,15 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void SimulateCancelledAlert()
     {
+        if (!IsDebugBuild) return;
         if (_alerts is MockAlertService mock)
         {
-            if (AlertId <= 0) mock.SimulateIncomingAlert("Other");
-            if (AlertId > 0) mock.SimulateAlertCancelled(AlertId);
+            if (AlertId <= 0) { var a = mock.SimulateIncomingAlert("Other"); AlertId = a.AlertId; }
+            mock.SimulateAlertCancelled(AlertId);
             ActionMessage = AppResources.Medic_AlertCancelled;
             HasAlert = false;
         }
     }
-#endif
 
     private static string GetTypeLabel(string? type) => (type ?? "").ToLowerInvariant() switch
     {
