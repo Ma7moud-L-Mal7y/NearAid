@@ -18,6 +18,17 @@ public static class ApiConfig
     public const int HttpPort = 5187;
     public const int HttpsPort = 7188;
 
+    // Milestone 3: single switch for alert flow. True = in-app mock (no backend needed).
+    public static bool UseMockAlerts { get; set; } =
+#if DEBUG
+        true;
+#else
+        false;
+#endif
+
+    // Emergency number shown in requester flow (configurable by country; default Egypt).
+    public static string EmergencyNumber { get; set; } = "123";
+
 #if DEBUG
     // Debug uses HTTP to avoid dev-cert trust issues on emulator/device; cleartext is allowed in Debug manifest only.
     public const bool UseHttps = false;

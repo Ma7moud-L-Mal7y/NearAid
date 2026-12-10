@@ -27,6 +27,10 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IAvailabilityApi, AvailabilityApi>();
 		builder.Services.AddSingleton<ISignalRService, SignalRService>();
 		builder.Services.AddSingleton<IDeviceTokenService, DeviceTokenService>();
+		if (ApiConfig.UseMockAlerts)
+			builder.Services.AddSingleton<NearAid.Shared.Services.IAlertService, NearAid.Shared.Services.MockAlertService>();
+		else
+			builder.Services.AddSingleton<NearAid.Shared.Services.IAlertService, NearAid.Shared.Services.MockAlertService>(); // T8: replace with RealAlertService
 
 		// ViewModels
 		builder.Services.AddTransient<HelpViewModel>();
