@@ -5,14 +5,10 @@
              x:Class="NearAid.Views.SignUpPage"
              Shell.NavBarIsVisible="False"
              BackgroundColor="#FF6B6B">
-    <!-- BindingContext = NearAid.ViewModels.SignUpViewModel (set in the .cs later).
-         Bindings: Phone, Name, Email, Password, DateOfBirth, MaxBirthDate,
-         IsBusy, HasError, ErrorMessage, SignUpCommand, GoToSignInCommand, CloseCommand. -->
 
     <ContentPage.Resources>
         <Color x:Key="CoralText">#D94550</Color>
         <Color x:Key="Crimson">#990033</Color>
-
         <Style x:Key="FieldBorder" TargetType="Border">
             <Setter Property="BackgroundColor" Value="White" />
             <Setter Property="Stroke" Value="Black" />
@@ -28,120 +24,47 @@
             <Setter Property="FontSize" Value="18" />
             <Setter Property="VerticalOptions" Value="Center" />
         </Style>
-        <Style x:Key="FieldIcon" TargetType="Image">
-            <Setter Property="WidthRequest" Value="24" />
-            <Setter Property="HeightRequest" Value="24" />
-            <Setter Property="VerticalOptions" Value="Center" />
-            <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
-        </Style>
     </ContentPage.Resources>
 
-    <Border BackgroundColor="White"
-            StrokeThickness="0"
-            StrokeShape="RoundRectangle 40,40,0,0"
-            Margin="0,56,0,0">
+    <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 40,40,0,0" Margin="0,56,0,0">
         <ScrollView>
             <VerticalStackLayout Padding="28,16,28,32" Spacing="16">
-
-                <Button Text="✕"
-                        WidthRequest="48" HeightRequest="48" CornerRadius="24" Padding="0"
-                        FontSize="20" TextColor="White"
-                        BackgroundColor="{StaticResource CoralText}"
-                        HorizontalOptions="End"
-                        Command="{Binding CloseCommand}"
+                <Button Text="✕" WidthRequest="48" HeightRequest="48" CornerRadius="24" Padding="0" FontSize="20" TextColor="White"
+                        BackgroundColor="{StaticResource CoralText}" HorizontalOptions="End" Command="{Binding CloseCommand}"
                         SemanticProperties.Description="{x:Static res:AppResources.Common_Close}" />
 
-                <Label Text="{x:Static res:AppResources.SignUp_Title}"
-                       FontSize="40" FontAttributes="Bold"
-                       TextColor="{StaticResource CoralText}"
+                <Label Text="{x:Static res:AppResources.SignUp_Title}" FontSize="40" FontAttributes="Bold" TextColor="{StaticResource CoralText}"
                        SemanticProperties.HeadingLevel="Level1" />
 
                 <HorizontalStackLayout Spacing="4">
-                    <Label Text="{x:Static res:AppResources.SignUp_AlreadyRegistered}"
-                           TextColor="{StaticResource CoralText}"
-                           FontSize="16" VerticalOptions="Center" />
-                    <Button Text="{x:Static res:AppResources.SignUp_SignInLink}"
-                            BackgroundColor="Transparent"
-                            TextColor="{StaticResource CoralText}"
-                            FontAttributes="Bold" FontSize="16"
-                            Padding="4,0" MinimumHeightRequest="48"
-                            Command="{Binding GoToSignInCommand}" />
+                    <Label Text="{x:Static res:AppResources.SignUp_AlreadyRegistered}" TextColor="{StaticResource CoralText}" FontSize="16" VerticalOptions="Center" />
+                    <Button Text="{x:Static res:AppResources.SignUp_SignInLink}" BackgroundColor="Transparent" TextColor="{StaticResource CoralText}"
+                            FontAttributes="Bold" FontSize="16" Padding="4,0" MinimumHeightRequest="48" Command="{Binding GoToSignInCommand}" />
                 </HorizontalStackLayout>
 
-                <Image Source="ic_heart_pulse.png" HeightRequest="96" HorizontalOptions="Center"
-                       AutomationProperties.IsInAccessibleTree="False" />
-
                 <Border Style="{StaticResource FieldBorder}">
-                    <Grid ColumnDefinitions="40,*" ColumnSpacing="8">
-                        <Image Source="ic_phone.png" Style="{StaticResource FieldIcon}" />
-                        <Entry Grid.Column="1" Style="{StaticResource FieldEntry}"
-                               Text="{Binding Phone}"
-                               Placeholder="{x:Static res:AppResources.Field_Phone}"
-                               SemanticProperties.Description="{x:Static res:AppResources.Field_Phone}"
-                               Keyboard="Telephone" ReturnType="Next" />
-                    </Grid>
+                    <Entry Style="{StaticResource FieldEntry}" Text="{Binding FullName}" Placeholder="Full name" Keyboard="Text" ReturnType="Next" />
                 </Border>
 
                 <Border Style="{StaticResource FieldBorder}">
-                    <Grid ColumnDefinitions="40,*" ColumnSpacing="8">
-                        <Image Source="ic_user.png" Style="{StaticResource FieldIcon}" />
-                        <Entry Grid.Column="1" Style="{StaticResource FieldEntry}"
-                               Text="{Binding Name}"
-                               Placeholder="{x:Static res:AppResources.Field_Name}"
-                               SemanticProperties.Description="{x:Static res:AppResources.Field_Name}"
-                               Keyboard="Text" ReturnType="Next" />
-                    </Grid>
+                    <Entry Style="{StaticResource FieldEntry}" Text="{Binding Email}" Placeholder="{x:Static res:AppResources.Field_Email}" Keyboard="Email" ReturnType="Next" />
                 </Border>
 
                 <Border Style="{StaticResource FieldBorder}">
-                    <Grid ColumnDefinitions="40,*" ColumnSpacing="8">
-                        <Image Source="ic_mail.png" Style="{StaticResource FieldIcon}" />
-                        <Entry Grid.Column="1" Style="{StaticResource FieldEntry}"
-                               Text="{Binding Email}"
-                               Placeholder="{x:Static res:AppResources.Field_Email}"
-                               SemanticProperties.Description="{x:Static res:AppResources.Field_Email}"
-                               Keyboard="Email" ReturnType="Next" />
-                    </Grid>
+                    <Entry Style="{StaticResource FieldEntry}" Text="{Binding Password}" Placeholder="{x:Static res:AppResources.Field_Password}" IsPassword="True" ReturnType="Done" />
                 </Border>
 
-                <Border Style="{StaticResource FieldBorder}">
-                    <Grid ColumnDefinitions="40,*" ColumnSpacing="8">
-                        <Image Source="ic_lock.png" Style="{StaticResource FieldIcon}" />
-                        <Entry Grid.Column="1" Style="{StaticResource FieldEntry}"
-                               Text="{Binding Password}"
-                               Placeholder="{x:Static res:AppResources.Field_Password}"
-                               SemanticProperties.Description="{x:Static res:AppResources.Field_Password}"
-                               IsPassword="True" ReturnType="Next" />
-                    </Grid>
-                </Border>
+                <Label Text="I am a:" TextColor="{StaticResource CoralText}" FontSize="18" FontAttributes="Bold" />
+                <HorizontalStackLayout Spacing="16">
+                    <RadioButton Content="Requester" IsChecked="{Binding IsRequester}" TextColor="{StaticResource Crimson}" />
+                    <RadioButton Content="Medic" IsChecked="{Binding IsMedic}" TextColor="{StaticResource Crimson}" />
+                </HorizontalStackLayout>
 
-                <Border Style="{StaticResource FieldBorder}">
-                    <Grid ColumnDefinitions="40,*" ColumnSpacing="8">
-                        <Image Source="ic_calendar.png" Style="{StaticResource FieldIcon}" />
-                        <DatePicker Grid.Column="1"
-                                    Date="{Binding DateOfBirth}"
-                                    MaximumDate="{Binding MaxBirthDate}"
-                                    Format="d"
-                                    TextColor="{StaticResource Crimson}"
-                                    FontSize="18" VerticalOptions="Center"
-                                    SemanticProperties.Description="{x:Static res:AppResources.Field_DateOfBirth}" />
-                    </Grid>
-                </Border>
+                <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" TextColor="#D32F2F" FontSize="16" HorizontalTextAlignment="Center" />
 
-                <Label Text="{Binding ErrorMessage}"
-                       IsVisible="{Binding HasError}"
-                       TextColor="#D32F2F" FontSize="16"
-                       HorizontalTextAlignment="Center" />
-
-                <Button Text="{x:Static res:AppResources.SignUp_Submit}"
-                        BackgroundColor="{StaticResource Crimson}"
-                        TextColor="White" FontSize="20" FontAttributes="Bold"
-                        CornerRadius="16" HeightRequest="60" Margin="0,8,0,0"
-                        Command="{Binding SignUpCommand}" />
-
-                <ActivityIndicator IsRunning="{Binding IsBusy}"
-                                   IsVisible="{Binding IsBusy}"
-                                   Color="{StaticResource Crimson}" />
+                <Button Text="{x:Static res:AppResources.SignUp_Submit}" BackgroundColor="{StaticResource Crimson}" TextColor="White" FontSize="20" FontAttributes="Bold"
+                        CornerRadius="16" HeightRequest="60" Margin="0,8,0,0" Command="{Binding SignUpCommand}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Crimson}" />
             </VerticalStackLayout>
         </ScrollView>
     </Border>

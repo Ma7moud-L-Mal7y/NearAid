@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NearAid.Services;
+using NearAid.Shared.Constants;
 
 namespace NearAid.ViewModels;
 
@@ -15,15 +16,11 @@ public partial class SignUpViewModel : ObservableObject
         _auth = auth;
     }
 
-    [ObservableProperty] private string _phone = string.Empty;
-    [ObservableProperty] private string _name = string.Empty;
+    [ObservableProperty] private string _fullName = string.Empty;
     [ObservableProperty] private string _email = string.Empty;
     [ObservableProperty] private string _password = string.Empty;
-    [ObservableProperty] private DateTime _dateOfBirth = DateTime.Today;
-
-    // A date of birth cannot be in the future.
-    public DateTime MaxBirthDate => DateTime.Today;
-
+    [ObservableProperty] private bool _isMedic;
+    [ObservableProperty] private bool _isRequester = true;
     [ObservableProperty] private bool _isBusy;
 
     [ObservableProperty]
@@ -31,6 +28,7 @@ public partial class SignUpViewModel : ObservableObject
     private string _errorMessage = string.Empty;
 
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
+    private string SelectedRole => IsMedic ? AppRoles.Medic : AppRoles.Requester;
 
     [RelayCommand]
     private Task Close() => _navigation.GoToAsync("..");
@@ -38,22 +36,24 @@ public partial class SignUpViewModel : ObservableObject
     [RelayCommand]
     private async Task SignUp()
     {
-        if (IsBusy)
-            return;
-
+        if (IsBusy) return;
         IsBusy = true;
         ErrorMessage = string.Empty;
 
         try
         {
-            var error = await _auth.SignUpAsync(Phone, Name, Email, Password, DateOfBirth);
-            if (error is not null)
+            var result = await _auth.SignUpAsync(FullName, Email, Password, SelectedRole);
+            if (!result.Success)
             {
-                ErrorMessage = error;
+                ErrorMessage = result.ErrorMessage ?? "Sign up failed.";
                 return;
             }
 
-            await _navigation.GoToAsync(Routes.Authentication);
+            var role = result.Response?.Role ?? SelectedRole;
+            if (role == AppRoles.Medic)
+                await _navigation.GoToAsync(Routes.Authentication);
+            else
+                await _navigation.GoToAsync($"//{Routes.Help}");
         }
         finally
         {

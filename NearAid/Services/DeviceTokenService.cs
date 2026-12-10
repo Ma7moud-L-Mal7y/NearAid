@@ -1,77 +1,67 @@
 using System.Net.Http.Json;
-using System.Net.Http.Headers;
 
 namespace NearAid.Services;
 
 /// <summary>
-/// Calls the backend POST/DELETE /api/device-token to register/unregister
-/// the FCM token for push notifications.
-/// Student C – Milestone 2.
+/// Registers/unregisters the device FCM token with the backend.
 /// </summary>
 public class DeviceTokenService : IDeviceTokenService
 {
-    private readonly ISessionService _session;
-    private readonly HttpClient _http;
+    private readonly HttpClient _http = ApiHttpClientFactory.Create();
 
-    public DeviceTokenService(ISessionService session)
+    public async Task RegisterCurrentTokenAsync(string jwtToken)
     {
-        _session = session;
+        var fcmToken = await TryGetFcmTokenAsync();
+        if (string.IsNullOrWhiteSpace(fcmToken) || string.IsNullOrWhiteSpace(jwtToken))
+            return;
 
-        _http = new HttpClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/device-token")
+        {
+            Content = JsonContent.Create(new { Token = fcmToken, Platform = "Android" })
+        };
+        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", jwtToken);
+
+        using var response = await _http.SendAsync(request);
+        if (!response.IsSuccessStatusCode)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DeviceToken] Register failed: {(int)response.StatusCode} {response.ReasonPhrase}");
+        }
+    }
+
+    public async Task UnregisterCurrentTokenAsync(string jwtToken)
+    {
+        var fcmToken = await TryGetFcmTokenAsync();
+        if (string.IsNullOrWhiteSpace(fcmToken) || string.IsNullOrWhiteSpace(jwtToken))
+            return;
+
+        using var request = new HttpRequestMessage(HttpMethod.Delete, "/api/device-token")
+        {
+            Content = JsonContent.Create(new { Token = fcmToken })
+        };
+        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", jwtToken);
+        using var response = await _http.SendAsync(request);
+        if (!response.IsSuccessStatusCode)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DeviceToken] Unregister failed: {(int)response.StatusCode} {response.ReasonPhrase}");
+        }
+    }
+
+    private static async Task<string?> TryGetFcmTokenAsync()
+    {
 #if ANDROID
-        // Android emulator: 10.0.2.2 maps to the host machine's localhost
-        _http.BaseAddress = new Uri("https://10.0.2.2:5001");
+        try
+        {
+            if (!Plugin.Firebase.CloudMessaging.CrossFirebaseCloudMessaging.IsSupported)
+                return null;
+            return await Plugin.Firebase.CloudMessaging.CrossFirebaseCloudMessaging.Current.GetTokenAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DeviceToken] FCM token unavailable: {ex.Message}");
+            return null;
+        }
 #else
-        _http.BaseAddress = new Uri("https://localhost:5001");
+        return await Task.FromResult<string?>(null);
 #endif
-    }
-
-    public async Task RegisterTokenAsync(string fcmToken)
-    {
-        if (string.IsNullOrWhiteSpace(_session.Token))
-            return;
-
-        _http.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", _session.Token);
-
-        try
-        {
-            var response = await _http.PostAsJsonAsync("/api/device-token",
-                new { Token = fcmToken, Platform = "Android" });
-
-            if (!response.IsSuccessStatusCode)
-            {
-                System.Diagnostics.Debug.WriteLine(
-                    $"[DeviceToken] Register failed: {response.StatusCode}");
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(
-                $"[DeviceToken] Register error: {ex.Message}");
-        }
-    }
-
-    public async Task UnregisterTokenAsync(string fcmToken)
-    {
-        if (string.IsNullOrWhiteSpace(_session.Token))
-            return;
-
-        _http.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", _session.Token);
-
-        try
-        {
-            var request = new HttpRequestMessage(HttpMethod.Delete, "/api/device-token")
-            {
-                Content = JsonContent.Create(new { Token = fcmToken })
-            };
-            await _http.SendAsync(request);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(
-                $"[DeviceToken] Unregister error: {ex.Message}");
-        }
     }
 }

@@ -4,18 +4,11 @@ using System.Text.Json;
 namespace NearAid.Services;
 
 /// <summary>
-/// Manages the authenticated SignalR connection to the AlertHub on the backend.
-/// Student C – Milestone 2.
-///
-/// The connection uses the JWT token passed as a query string parameter
-/// (standard pattern for SignalR WebSocket auth).
-///
-/// Automatically reconnects on connection loss.
+/// Authenticated SignalR connection to the AlertHub.
 /// </summary>
 public class SignalRService : ISignalRService, IAsyncDisposable
 {
     private HubConnection? _hub;
-    private readonly string _baseUrl;
 
     public bool IsConnected => _hub?.State == HubConnectionState.Connected;
 
@@ -25,31 +18,20 @@ public class SignalRService : ISignalRService, IAsyncDisposable
     public event Action<Exception?>? OnDisconnected;
     public event Action<string?>? OnReconnected;
 
-    public SignalRService()
-    {
-        // TODO: move to configuration / appsettings
-        // Use 10.0.2.2 on Android emulator to reach the host machine's localhost
-#if ANDROID
-        _baseUrl = "https://10.0.2.2:5001";
-#else
-        _baseUrl = "https://localhost:5001";
-#endif
-    }
-
     public async Task ConnectAsync(string jwtToken)
     {
+        if (string.IsNullOrWhiteSpace(jwtToken))
+            throw new ArgumentException("JWT token is required.", nameof(jwtToken));
+
         if (_hub is not null)
         {
             await _hub.DisposeAsync();
         }
 
         _hub = new HubConnectionBuilder()
-            .WithUrl($"{_baseUrl}/hubs/alert", options =>
+            .WithUrl(ApiConfig.AlertHubUrl, options =>
             {
-                // Pass JWT as query string for WebSocket authentication
                 options.AccessTokenProvider = () => Task.FromResult<string?>(jwtToken);
-
-                // Allow self-signed certs in development
 #if DEBUG
                 options.HttpMessageHandlerFactory = _ =>
                     new HttpClientHandler
@@ -61,8 +43,6 @@ public class SignalRService : ISignalRService, IAsyncDisposable
             })
             .WithAutomaticReconnect()
             .Build();
-
-        // --- Register event handlers ---
 
         _hub.On<JsonElement>("VerificationStatusChanged", payload =>
         {
@@ -100,31 +80,11 @@ public class SignalRService : ISignalRService, IAsyncDisposable
             OnAlertStatusChanged?.Invoke(evt);
         });
 
-        _hub.On<string>("Pong", message =>
-        {
-            OnPong?.Invoke(message);
-        });
+        _hub.On<string>("Pong", message => OnPong?.Invoke(message));
+        _hub.Closed += ex => { OnDisconnected?.Invoke(ex); return Task.CompletedTask; };
+        _hub.Reconnected += id => { OnReconnected?.Invoke(id); return Task.CompletedTask; };
 
-        _hub.On<string>("JoinedAlert", alertId =>
-        {
-            System.Diagnostics.Debug.WriteLine($"[SignalR] Joined alert group: {alertId}");
-        });
-
-        _hub.Closed += ex =>
-        {
-            OnDisconnected?.Invoke(ex);
-            return Task.CompletedTask;
-        };
-
-        _hub.Reconnected += connectionId =>
-        {
-            OnReconnected?.Invoke(connectionId);
-            return Task.CompletedTask;
-        };
-
-        // --- Connect ---
         await _hub.StartAsync();
-        System.Diagnostics.Debug.WriteLine("[SignalR] Connected to AlertHub.");
     }
 
     public async Task DisconnectAsync()
@@ -137,32 +97,11 @@ public class SignalRService : ISignalRService, IAsyncDisposable
         }
     }
 
-    public async Task PingAsync(string clientName)
-    {
-        if (_hub is not null)
-            await _hub.InvokeAsync("Ping", clientName);
-    }
+    public Task PingAsync(string clientName) => _hub is null ? Task.CompletedTask : _hub.InvokeAsync("Ping", clientName);
+    public Task JoinAlertAsync(string alertId) => _hub is null ? Task.CompletedTask : _hub.InvokeAsync("JoinAlert", alertId);
+    public Task LeaveAlertAsync(string alertId) => _hub is null ? Task.CompletedTask : _hub.InvokeAsync("LeaveAlert", alertId);
+    public Task UpdateAlertStatusAsync(string alertId, string status, string? medicName = null) =>
+        _hub is null ? Task.CompletedTask : _hub.InvokeAsync("UpdateAlertStatus", alertId, status, medicName);
 
-    public async Task JoinAlertAsync(string alertId)
-    {
-        if (_hub is not null)
-            await _hub.InvokeAsync("JoinAlert", alertId);
-    }
-
-    public async Task LeaveAlertAsync(string alertId)
-    {
-        if (_hub is not null)
-            await _hub.InvokeAsync("LeaveAlert", alertId);
-    }
-
-    public async Task UpdateAlertStatusAsync(string alertId, string status, string? medicName = null)
-    {
-        if (_hub is not null)
-            await _hub.InvokeAsync("UpdateAlertStatus", alertId, status, medicName);
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        await DisconnectAsync();
-    }
+    public async ValueTask DisposeAsync() => await DisconnectAsync();
 }

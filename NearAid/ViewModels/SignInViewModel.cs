@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NearAid.Services;
+using NearAid.Shared.Constants;
 
 namespace NearAid.ViewModels;
 
@@ -15,10 +16,8 @@ public partial class SignInViewModel : ObservableObject
         _auth = auth;
     }
 
-    // Email address or phone number: one field.
-    [ObservableProperty] private string _identifier = string.Empty;
+    [ObservableProperty] private string _email = string.Empty;
     [ObservableProperty] private string _password = string.Empty;
-
     [ObservableProperty] private bool _isBusy;
 
     [ObservableProperty]
@@ -33,22 +32,24 @@ public partial class SignInViewModel : ObservableObject
     [RelayCommand]
     private async Task SignIn()
     {
-        if (IsBusy)
-            return;
-
+        if (IsBusy) return;
         IsBusy = true;
         ErrorMessage = string.Empty;
 
         try
         {
-            var error = await _auth.SignInAsync(Identifier, Password);
-            if (error is not null)
+            var result = await _auth.SignInAsync(Email, Password);
+            if (!result.Success)
             {
-                ErrorMessage = error;
+                ErrorMessage = result.ErrorMessage ?? "Sign in failed.";
                 return;
             }
 
-            await _navigation.GoToAsync($"//{Routes.MedicView}");
+            var role = result.Response?.Role;
+            if (role == AppRoles.Medic)
+                await _navigation.GoToAsync($"//{Routes.MedicView}");
+            else
+                await _navigation.GoToAsync($"//{Routes.Help}");
         }
         finally
         {
@@ -56,7 +57,6 @@ public partial class SignInViewModel : ObservableObject
         }
     }
 
-    // SignUp opened this page, so ".." returns to it instead of stacking another copy.
     [RelayCommand]
     private Task GoToSignUp() => _navigation.GoToAsync("..");
 }
