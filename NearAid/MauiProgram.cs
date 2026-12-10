@@ -34,6 +34,7 @@ public static class MauiProgram
 
 		// ViewModels
 		builder.Services.AddTransient<HelpViewModel>();
+		builder.Services.AddTransient<RequestHelpViewModel>();
 		builder.Services.AddTransient<MedicViewViewModel>();
 		builder.Services.AddTransient<SignUpViewModel>();
 		builder.Services.AddTransient<SignInViewModel>();
@@ -44,6 +45,7 @@ public static class MauiProgram
 
 		// Pages
 		builder.Services.AddTransient<HelpPage>();
+		builder.Services.AddTransient<RequestHelpPage>();
 		builder.Services.AddTransient<MedicViewPage>();
 		builder.Services.AddTransient<SignUpPage>();
 		builder.Services.AddTransient<SignInPage>();

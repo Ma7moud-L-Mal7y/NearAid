@@ -24,9 +24,7 @@ public partial class HelpViewModel : ObservableObject
     [RelayCommand]
     private async Task RequestMedic()
     {
-        // Module C: navigate to the requester status page (the alert lifecycle begins).
-        // TODO: call the API to create the alert before navigating.
-        await _navigation.GoToAsync(Routes.RequesterStatus);
+        await _navigation.GoToAsync(Routes.RequestHelp);
     }
 
     [RelayCommand]

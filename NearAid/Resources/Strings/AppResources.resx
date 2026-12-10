@@ -32,6 +32,27 @@
 
   <data name="Help_RequestMedic" xml:space="preserve"><value>Request Medic</value></data>
   <data name="Help_RequestHint" xml:space="preserve"><value>Verified medics nearby will be alerted</value></data>
+
+  <data name="Request_Title" xml:space="preserve"><value>Request help</value></data>
+  <data name="Request_CallNoticeDetail" xml:space="preserve"><value>If there is immediate danger, call emergency services first. NearAid can alert nearby verified medics.</value></data>
+  <data name="Request_CallAmbulanceButton" xml:space="preserve"><value>Call {0} now</value></data>
+  <data name="Request_DisclaimerTitle" xml:space="preserve"><value>Before you continue</value></data>
+  <data name="Request_DisclaimerBody" xml:space="preserve"><value>NearAid connects you to nearby volunteer medics. It does not replace an ambulance or professional emergency services. Share only what is safe and necessary.</value></data>
+  <data name="Request_AcceptDisclaimer" xml:space="preserve"><value>I understand</value></data>
+  <data name="Request_EmergencyType" xml:space="preserve"><value>What is happening?</value></data>
+  <data name="Request_TypeBreathing" xml:space="preserve"><value>Breathing trouble</value></data>
+  <data name="Request_TypeInjury" xml:space="preserve"><value>Severe injury</value></data>
+  <data name="Request_TypeUnconscious" xml:space="preserve"><value>Unconscious</value></data>
+  <data name="Request_TypeOther" xml:space="preserve"><value>Other emergency</value></data>
+  <data name="Request_Send" xml:space="preserve"><value>Request help now</value></data>
+  <data name="Request_Cancel" xml:space="preserve"><value>Cancel request</value></data>
+  <data name="Request_GettingLocation" xml:space="preserve"><value>Getting your location…</value></data>
+  <data name="Request_LocationPermissionRequired" xml:space="preserve"><value>Location permission is required to send an alert.</value></data>
+  <data name="Request_LocationUnavailable" xml:space="preserve"><value>Could not get your location. Turn on GPS and try again.</value></data>
+  <data name="Request_HelpRequested" xml:space="preserve"><value>Help request sent. Looking for nearby medics…</value></data>
+  <data name="Request_Failed" xml:space="preserve"><value>Could not send the request. Please try again.</value></data>
+  <data name="Request_CouldNotOpenDialer" xml:space="preserve"><value>Could not open the phone dialer.</value></data>
+  <data name="Request_Cancelled" xml:space="preserve"><value>Request cancelled.</value></data>
   <data name="Help_Bystander" xml:space="preserve"><value>Bystander</value></data>
   <data name="Help_Medic" xml:space="preserve"><value>Medic</value></data>
 

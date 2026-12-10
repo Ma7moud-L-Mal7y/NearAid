@@ -32,6 +32,27 @@
 
   <data name="Help_RequestMedic" xml:space="preserve"><value>اطلب مسعفاً</value></data>
   <data name="Help_RequestHint" xml:space="preserve"><value>سيتم تنبيه المسعفين المتحققين القريبين منك</value></data>
+
+  <data name="Request_Title" xml:space="preserve"><value>طلب مساعدة</value></data>
+  <data name="Request_CallNoticeDetail" xml:space="preserve"><value>إذا كان هناك خطر فوري، اتصل بخدمات الطوارئ أولاً. يمكن لـ NearAid تنبيه المسعفين المتحققين القريبين.</value></data>
+  <data name="Request_CallAmbulanceButton" xml:space="preserve"><value>اتصل بـ {0} الآن</value></data>
+  <data name="Request_DisclaimerTitle" xml:space="preserve"><value>قبل المتابعة</value></data>
+  <data name="Request_DisclaimerBody" xml:space="preserve"><value>يربطك NearAid بمسعفين متطوعين قريبين. لا يُغني عن سيارة الإسعاف أو خدمات الطوارئ المختصة. شارك فقط ما هو آمن وضروري.</value></data>
+  <data name="Request_AcceptDisclaimer" xml:space="preserve"><value>أفهم ذلك</value></data>
+  <data name="Request_EmergencyType" xml:space="preserve"><value>ماذا يحدث؟</value></data>
+  <data name="Request_TypeBreathing" xml:space="preserve"><value>صعوبة في التنفس</value></data>
+  <data name="Request_TypeInjury" xml:space="preserve"><value>إصابة شديدة</value></data>
+  <data name="Request_TypeUnconscious" xml:space="preserve"><value>فاقد الوعي</value></data>
+  <data name="Request_TypeOther" xml:space="preserve"><value>حالة طارئة أخرى</value></data>
+  <data name="Request_Send" xml:space="preserve"><value>اطلب المساعدة الآن</value></data>
+  <data name="Request_Cancel" xml:space="preserve"><value>إلغاء الطلب</value></data>
+  <data name="Request_GettingLocation" xml:space="preserve"><value>جارٍ تحديد موقعك…</value></data>
+  <data name="Request_LocationPermissionRequired" xml:space="preserve"><value>إذن الموقع مطلوب لإرسال التنبيه.</value></data>
+  <data name="Request_LocationUnavailable" xml:space="preserve"><value>تعذر تحديد موقعك. فعّل GPS وحاول مرة أخرى.</value></data>
+  <data name="Request_HelpRequested" xml:space="preserve"><value>تم إرسال طلب المساعدة. جارٍ البحث عن مسعفين قريبين…</value></data>
+  <data name="Request_Failed" xml:space="preserve"><value>تعذر إرسال الطلب. حاول مرة أخرى.</value></data>
+  <data name="Request_CouldNotOpenDialer" xml:space="preserve"><value>تعذر فتح تطبيق الاتصال.</value></data>
+  <data name="Request_Cancelled" xml:space="preserve"><value>تم إلغاء الطلب.</value></data>
   <data name="Help_Bystander" xml:space="preserve"><value>مُبلّغ</value></data>
   <data name="Help_Medic" xml:space="preserve"><value>مسعف</value></data>
 

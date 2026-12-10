@@ -44,6 +44,27 @@ public static class AppResources
 
     public static string Help_RequestMedic => Get(nameof(Help_RequestMedic));
     public static string Help_RequestHint => Get(nameof(Help_RequestHint));
+
+    public static string Request_Title => Get(nameof(Request_Title));
+    public static string Request_CallNoticeDetail => Get(nameof(Request_CallNoticeDetail));
+    public static string Request_CallAmbulanceButton => Get(nameof(Request_CallAmbulanceButton));
+    public static string Request_DisclaimerTitle => Get(nameof(Request_DisclaimerTitle));
+    public static string Request_DisclaimerBody => Get(nameof(Request_DisclaimerBody));
+    public static string Request_AcceptDisclaimer => Get(nameof(Request_AcceptDisclaimer));
+    public static string Request_EmergencyType => Get(nameof(Request_EmergencyType));
+    public static string Request_TypeBreathing => Get(nameof(Request_TypeBreathing));
+    public static string Request_TypeInjury => Get(nameof(Request_TypeInjury));
+    public static string Request_TypeUnconscious => Get(nameof(Request_TypeUnconscious));
+    public static string Request_TypeOther => Get(nameof(Request_TypeOther));
+    public static string Request_Send => Get(nameof(Request_Send));
+    public static string Request_Cancel => Get(nameof(Request_Cancel));
+    public static string Request_GettingLocation => Get(nameof(Request_GettingLocation));
+    public static string Request_LocationPermissionRequired => Get(nameof(Request_LocationPermissionRequired));
+    public static string Request_LocationUnavailable => Get(nameof(Request_LocationUnavailable));
+    public static string Request_HelpRequested => Get(nameof(Request_HelpRequested));
+    public static string Request_Failed => Get(nameof(Request_Failed));
+    public static string Request_CouldNotOpenDialer => Get(nameof(Request_CouldNotOpenDialer));
+    public static string Request_Cancelled => Get(nameof(Request_Cancelled));
     public static string Help_Bystander => Get(nameof(Help_Bystander));
     public static string Help_Medic => Get(nameof(Help_Medic));
 

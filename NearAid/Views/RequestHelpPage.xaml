@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:NearAid.Resources.Strings"
+             xmlns:vm="clr-namespace:NearAid.ViewModels"
+             x:Class="NearAid.Views.RequestHelpPage"
+             x:DataType="vm:RequestHelpViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#FF6B6B">
+    <ContentPage.Resources>
+        <Color x:Key="Crimson">#990033</Color>
+        <Color x:Key="CoralText">#D94550</Color>
+        <Color x:Key="CardGray">#F2EFEF</Color>
+    </ContentPage.Resources>
+
+    <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 40,40,0,0" Margin="0,24,0,0">
+        <ScrollView>
+            <VerticalStackLayout Padding="24" Spacing="16">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="{x:Static res:AppResources.Request_Title}" FontSize="32" FontAttributes="Bold" TextColor="{StaticResource CoralText}" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
+                    <Button Grid.Column="1" Text="{x:Static res:AppResources.Common_Close}" Command="{Binding CloseCommand}" BackgroundColor="{StaticResource CardGray}" TextColor="{StaticResource Crimson}" MinimumHeightRequest="48" MinimumWidthRequest="48" />
+                </Grid>
+
+                <Border BackgroundColor="#FFF3E0" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{x:Static res:AppResources.Status_CallAmbulanceNotice}" FontSize="18" FontAttributes="Bold" TextColor="#B34700" />
+                        <Label Text="{x:Static res:AppResources.Request_CallNoticeDetail}" FontSize="15" TextColor="#7A2E00" />
+                        <Button Text="{Binding CallAmbulanceButtonText}" Command="{Binding CallAmbulanceCommand}" BackgroundColor="#D84315" TextColor="White" FontSize="20" FontAttributes="Bold" CornerRadius="14" MinimumHeightRequest="56" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="#F7F7F7" StrokeThickness="1" Stroke="#DDDDDD" StrokeShape="RoundRectangle 16" Padding="16" IsVisible="{Binding NeedsConsent}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{x:Static res:AppResources.Request_DisclaimerTitle}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Crimson}" />
+                        <Label Text="{x:Static res:AppResources.Request_DisclaimerBody}" FontSize="15" TextColor="#333333" />
+                        <Button Text="{x:Static res:AppResources.Request_AcceptDisclaimer}" Command="{Binding AcceptConsentCommand}" BackgroundColor="{StaticResource Crimson}" TextColor="White" MinimumHeightRequest="48" CornerRadius="12" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{x:Static res:AppResources.Request_EmergencyType}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Crimson}" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <Button Grid.Row="0" Grid.Column="0" Text="{x:Static res:AppResources.Request_TypeBreathing}" Command="{Binding SelectTypeCommand}" CommandParameter="Breathing" MinimumHeightRequest="56" BackgroundColor="{Binding BreathingTypeColor}" TextColor="{StaticResource Crimson}" CornerRadius="14" />
+                    <Button Grid.Row="0" Grid.Column="1" Text="{x:Static res:AppResources.Request_TypeInjury}" Command="{Binding SelectTypeCommand}" CommandParameter="Injury" MinimumHeightRequest="56" BackgroundColor="{Binding InjuryTypeColor}" TextColor="{StaticResource Crimson}" CornerRadius="14" />
+                    <Button Grid.Row="1" Grid.Column="0" Text="{x:Static res:AppResources.Request_TypeUnconscious}" Command="{Binding SelectTypeCommand}" CommandParameter="Unconscious" MinimumHeightRequest="56" BackgroundColor="{Binding UnconsciousTypeColor}" TextColor="{StaticResource Crimson}" CornerRadius="14" />
+                    <Button Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.Request_TypeOther}" Command="{Binding SelectTypeCommand}" CommandParameter="Other" MinimumHeightRequest="56" BackgroundColor="{Binding OtherTypeColor}" TextColor="{StaticResource Crimson}" CornerRadius="14" />
+                </Grid>
+
+                <Label Text="{Binding StatusMessage}" IsVisible="{Binding HasStatusMessage}" TextColor="{StaticResource Crimson}" FontSize="16" />
+
+                <Button Text="{x:Static res:AppResources.Request_Send}" Command="{Binding RequestHelpCommand}" IsEnabled="{Binding CanRequest}" BackgroundColor="{StaticResource Crimson}" TextColor="White" FontSize="26" FontAttributes="Bold" CornerRadius="24" MinimumHeightRequest="88" />
+
+                <Button Text="{x:Static res:AppResources.Request_Cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding HasActiveAlert}" BackgroundColor="{StaticResource CardGray}" TextColor="{StaticResource Crimson}" FontSize="18" FontAttributes="Bold" CornerRadius="14" MinimumHeightRequest="56" />
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Crimson}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Border>
+</ContentPage>
