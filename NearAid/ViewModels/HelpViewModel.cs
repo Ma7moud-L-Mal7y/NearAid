@@ -11,7 +11,7 @@ public partial class HelpViewModel : ObservableObject
     public HelpViewModel(INavigationService navigation)
     {
         _navigation = navigation;
-    }
+}
 
     // Which side of the Bystander/Medic switch is selected on this page.
     public bool IsBystanderMode => true;
