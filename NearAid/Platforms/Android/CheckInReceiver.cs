@@ -33,7 +33,7 @@ public class CheckInReceiver : BroadcastReceiver
         }
     }
 
-    private static void HandleUpdate(Context context)
+    private void HandleUpdate(Context context)
     {
         var pendingResult = GoAsync();
         _ = Task.Run(async () =>
@@ -145,13 +145,13 @@ public class CheckInReceiver : BroadcastReceiver
 
     private static void Notify(Context context, string title, string message)
     {
-        var builder = new NotificationCompat.Builder(context, CheckInNotificationHelper.ChannelId)
-            .SetSmallIcon(global::Android.Resource.Drawable.IcDialogInfo)
-            .SetContentTitle(title)
-            .SetContentText(message)
-            .SetStyle(new NotificationCompat.BigTextStyle().BigText(message))
-            .SetAutoCancel(true)
-            .SetPriority(NotificationCompat.PriorityDefault);
+        var builder = new NotificationCompat.Builder(context, CheckInNotificationHelper.ChannelId);
+        builder.SetSmallIcon(global::Android.Resource.Drawable.IcDialogInfo);
+        builder.SetContentTitle(title);
+        builder.SetContentText(message);
+        builder.SetStyle(new NotificationCompat.BigTextStyle().BigText(message));
+        builder.SetAutoCancel(true);
+        builder.SetPriority((int)NotificationCompat.PriorityDefault);
 
         var notification = builder.Build();
         if (notification is not null)

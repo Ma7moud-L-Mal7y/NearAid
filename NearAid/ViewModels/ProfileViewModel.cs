@@ -132,13 +132,19 @@ public partial class ProfileViewModel : ObservableObject
         {
             try
             {
+                if (!OperatingSystem.IsAndroidVersionAtLeast(23))
+                    return;
+
                 var context = global::Android.App.Application.Context;
                 var pm = (global::Android.OS.PowerManager?)context.GetSystemService(global::Android.Content.Context.PowerService);
-                if (pm?.IsIgnoringBatteryOptimizations(context.PackageName) == true)
+                var packageName = context.PackageName;
+                if (string.IsNullOrWhiteSpace(packageName))
+                    return;
+                if (pm?.IsIgnoringBatteryOptimizations(packageName) == true)
                     return;
 
                 var intent = new global::Android.Content.Intent(global::Android.Provider.Settings.ActionRequestIgnoreBatteryOptimizations);
-                intent.SetData(global::Android.Net.Uri.Parse($"package:{context.PackageName}"));
+                intent.SetData(global::Android.Net.Uri.Parse($"package:{packageName}"));
                 intent.AddFlags(global::Android.Content.ActivityFlags.NewTask);
                 context.StartActivity(intent);
             }
