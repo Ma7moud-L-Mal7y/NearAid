@@ -88,6 +88,9 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddSingleton<DocumentStorageService>();
+builder.Services.AddScoped<MedicMatchingService>();
+builder.Services.AddScoped<AlertLifecycleService>();
+builder.Services.AddHostedService<AlertSearchBackgroundService>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddOpenApi();

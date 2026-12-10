@@ -29,8 +29,9 @@ internal static class TestHelpers
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<IConfiguration>(config);
+        var dbName = $"NearAidTestDb_{Guid.NewGuid()}";
         services.AddDbContext<AppDbContext>(o =>
-            o.UseInMemoryDatabase($"NearAidTestDb_{Guid.NewGuid()}"));
+            o.UseInMemoryDatabase(dbName));
 
         services.AddIdentityCore<ApplicationUser>(options =>
         {
