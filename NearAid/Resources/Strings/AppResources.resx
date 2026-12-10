@@ -92,6 +92,19 @@
   <data name="Status_Cancel" xml:space="preserve"><value>Cancel alert</value></data>
   <data name="Status_FalseAlarm" xml:space="preserve"><value>Report false alarm</value></data>
 
+  <data name="Status_MedicDefaultName" xml:space="preserve"><value>A medic</value></data>
+  <data name="Status_Closed" xml:space="preserve"><value>Alert closed</value></data>
+  <data name="Status_ClosedDetail" xml:space="preserve"><value>This alert is no longer active.</value></data>
+  <data name="Status_MapPlaceholderTitle" xml:space="preserve"><value>Live map (coming next)</value></data>
+  <data name="Status_MapPlaceholderBody" xml:space="preserve"><value>Map tracking will appear here in the next milestone step.</value></data>
+  <data name="Status_CancelConfirmTitle" xml:space="preserve"><value>Cancel alert?</value></data>
+  <data name="Status_CancelConfirmBody" xml:space="preserve"><value>Cancel this emergency request? Only do this if help is no longer needed.</value></data>
+  <data name="Status_YesCancel" xml:space="preserve"><value>Yes, cancel</value></data>
+  <data name="Status_NoKeep" xml:space="preserve"><value>No, keep it</value></data>
+  <data name="Status_FalseAlarmConfirmTitle" xml:space="preserve"><value>Report false alarm?</value></data>
+  <data name="Status_FalseAlarmConfirmBody" xml:space="preserve"><value>Report this alert as a false alarm? Use this only if no emergency happened.</value></data>
+  <data name="Status_YesReport" xml:space="preserve"><value>Yes, report</value></data>
+
   <data name="MedicStatus_Title" xml:space="preserve"><value>Alert accepted</value></data>
   <data name="MedicStatus_Accepted" xml:space="preserve"><value>Head to the requester</value></data>
   <data name="MedicStatus_EnRoute" xml:space="preserve"><value>I'm on my way</value></data>

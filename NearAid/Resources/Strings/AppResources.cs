@@ -105,6 +105,19 @@ public static class AppResources
     public static string Status_Cancel => Get(nameof(Status_Cancel));
     public static string Status_FalseAlarm => Get(nameof(Status_FalseAlarm));
 
+    public static string Status_MedicDefaultName => Get(nameof(Status_MedicDefaultName));
+    public static string Status_Closed => Get(nameof(Status_Closed));
+    public static string Status_ClosedDetail => Get(nameof(Status_ClosedDetail));
+    public static string Status_MapPlaceholderTitle => Get(nameof(Status_MapPlaceholderTitle));
+    public static string Status_MapPlaceholderBody => Get(nameof(Status_MapPlaceholderBody));
+    public static string Status_CancelConfirmTitle => Get(nameof(Status_CancelConfirmTitle));
+    public static string Status_CancelConfirmBody => Get(nameof(Status_CancelConfirmBody));
+    public static string Status_YesCancel => Get(nameof(Status_YesCancel));
+    public static string Status_NoKeep => Get(nameof(Status_NoKeep));
+    public static string Status_FalseAlarmConfirmTitle => Get(nameof(Status_FalseAlarmConfirmTitle));
+    public static string Status_FalseAlarmConfirmBody => Get(nameof(Status_FalseAlarmConfirmBody));
+    public static string Status_YesReport => Get(nameof(Status_YesReport));
+
     public static string MedicStatus_Title => Get(nameof(MedicStatus_Title));
     public static string MedicStatus_Accepted => Get(nameof(MedicStatus_Accepted));
     public static string MedicStatus_EnRoute => Get(nameof(MedicStatus_EnRoute));

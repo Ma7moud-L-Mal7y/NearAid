@@ -92,6 +92,19 @@
   <data name="Status_Cancel" xml:space="preserve"><value>إلغاء التنبيه</value></data>
   <data name="Status_FalseAlarm" xml:space="preserve"><value>الإبلاغ عن إنذار كاذب</value></data>
 
+  <data name="Status_MedicDefaultName" xml:space="preserve"><value>مسعف</value></data>
+  <data name="Status_Closed" xml:space="preserve"><value>تم إغلاق التنبيه</value></data>
+  <data name="Status_ClosedDetail" xml:space="preserve"><value>هذا التنبيه لم يعد نشطاً.</value></data>
+  <data name="Status_MapPlaceholderTitle" xml:space="preserve"><value>الخريطة المباشرة (قريباً)</value></data>
+  <data name="Status_MapPlaceholderBody" xml:space="preserve"><value>سيظهر تتبع الخريطة هنا في خطوة لاحقة.</value></data>
+  <data name="Status_CancelConfirmTitle" xml:space="preserve"><value>إلغاء التنبيه؟</value></data>
+  <data name="Status_CancelConfirmBody" xml:space="preserve"><value>هل تريد إلغاء طلب الطوارئ؟ افعل ذلك فقط إذا لم تعد بحاجة إلى المساعدة.</value></data>
+  <data name="Status_YesCancel" xml:space="preserve"><value>نعم، إلغاء</value></data>
+  <data name="Status_NoKeep" xml:space="preserve"><value>لا، أبقِه</value></data>
+  <data name="Status_FalseAlarmConfirmTitle" xml:space="preserve"><value>الإبلاغ عن إنذار كاذب؟</value></data>
+  <data name="Status_FalseAlarmConfirmBody" xml:space="preserve"><value>هل تريد الإبلاغ عن هذا التنبيه كإنذار كاذب؟ استخدم هذا فقط إذا لم تقع حالة طارئة.</value></data>
+  <data name="Status_YesReport" xml:space="preserve"><value>نعم، أبلغ</value></data>
+
   <data name="MedicStatus_Title" xml:space="preserve"><value>تم قبول التنبيه</value></data>
   <data name="MedicStatus_Accepted" xml:space="preserve"><value>توجه إلى مقدم الطلب</value></data>
   <data name="MedicStatus_EnRoute" xml:space="preserve"><value>أنا في الطريق</value></data>

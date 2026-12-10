@@ -2,12 +2,11 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:NearAid.Resources.Strings"
+             xmlns:vm="clr-namespace:NearAid.ViewModels"
              x:Class="NearAid.Views.RequesterStatusPage"
+             x:DataType="vm:RequesterStatusViewModel"
              Shell.NavBarIsVisible="False"
              BackgroundColor="#FF6B6B">
-    <!-- BindingContext = NearAid.ViewModels.RequesterStatusViewModel (set in .cs).
-         Bindings: StatusText, StatusDetail, IsWaiting, IsMedicOnWay, HasArrived,
-         CallAmbulanceCommand, CancelAlertCommand, ReportFalseAlarmCommand. -->
 
     <ContentPage.Resources>
         <Color x:Key="CoralText">#D94550</Color>
@@ -16,90 +15,39 @@
         <Color x:Key="SuccessGreen">#2E7D32</Color>
     </ContentPage.Resources>
 
-    <Border BackgroundColor="White"
-            StrokeThickness="0"
-            StrokeShape="RoundRectangle 40,40,0,0"
-            Margin="0,24,0,0">
+    <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 40,40,0,0" Margin="0,24,0,0">
         <Grid RowDefinitions="Auto,*,Auto" Padding="24" RowSpacing="20">
 
-            <!-- Call ambulance first banner -->
-            <Border Grid.Row="0"
-                    BackgroundColor="#FFF3E0"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 16"
-                    Padding="16">
+            <Border Grid.Row="0" BackgroundColor="#FFF3E0" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="{x:Static res:AppResources.Status_CallAmbulanceNotice}"
-                           FontSize="16" FontAttributes="Bold"
-                           TextColor="#E65100"
-                           HorizontalTextAlignment="Center"
-                           SemanticProperties.HeadingLevel="Level2" />
-                    <Button Text="{x:Static res:AppResources.Status_CallAmbulance}"
-                            BackgroundColor="#E65100"
-                            TextColor="White" FontSize="18" FontAttributes="Bold"
-                            CornerRadius="12" HeightRequest="48"
-                            Command="{Binding CallAmbulanceCommand}" />
+                    <Label Text="{x:Static res:AppResources.Status_CallAmbulanceNotice}" FontSize="16" FontAttributes="Bold" TextColor="#B34700" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level2" />
+                    <Button Text="{x:Static res:AppResources.Status_CallAmbulance}" BackgroundColor="#D84315" TextColor="White" FontSize="18" FontAttributes="Bold" CornerRadius="12" MinimumHeightRequest="56" Command="{Binding CallAmbulanceCommand}" />
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Current status -->
-            <VerticalStackLayout Grid.Row="1" Spacing="24"
-                                 VerticalOptions="Center" HorizontalOptions="Center">
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Spacing="20" VerticalOptions="Center" Padding="0,12">
+                    <ActivityIndicator IsRunning="{Binding IsWaiting}" IsVisible="{Binding IsWaiting}" Color="{StaticResource Crimson}" WidthRequest="72" HeightRequest="72" />
 
-                <!-- Waiting spinner -->
-                <ActivityIndicator IsRunning="{Binding IsWaiting}"
-                                   IsVisible="{Binding IsWaiting}"
-                                   Color="{StaticResource Crimson}"
-                                   WidthRequest="80" HeightRequest="80" />
+                    <Label Text="{Binding StatusIcon}" FontSize="72" HorizontalTextAlignment="Center" AutomationProperties.IsInAccessibleTree="False" />
 
-                <!-- Arrived checkmark -->
-                <Label Text="✓"
-                       IsVisible="{Binding HasArrived}"
-                       FontSize="80" TextColor="{StaticResource SuccessGreen}"
-                       HorizontalOptions="Center"
-                       AutomationProperties.IsInAccessibleTree="False" />
+                    <Label Text="{Binding StatusText}" FontSize="34" FontAttributes="Bold" TextColor="{StaticResource CoralText}" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
 
-                <Label Text="{Binding StatusText}"
-                       FontSize="34" FontAttributes="Bold"
-                       TextColor="{StaticResource CoralText}"
-                       HorizontalTextAlignment="Center"
-                       SemanticProperties.HeadingLevel="Level1" />
+                    <Label Text="{Binding StatusDetail}" FontSize="18" TextColor="#3A0A16" HorizontalTextAlignment="Center" />
 
-                <Label Text="{Binding StatusDetail}"
-                       FontSize="18"
-                       TextColor="{StaticResource Crimson}"
-                       HorizontalTextAlignment="Center" />
+                    <Border BackgroundColor="#E8E4DC" StrokeThickness="0" StrokeShape="RoundRectangle 24" HeightRequest="200" Padding="16">
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="8">
+                            <Label Text="{x:Static res:AppResources.Status_MapPlaceholderTitle}" TextColor="{StaticResource Crimson}" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static res:AppResources.Status_MapPlaceholderBody}" TextColor="#4A1A22" FontSize="15" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
 
-                <!-- Map placeholder (shows the medic's approach once accepted) -->
-                <Border IsVisible="{Binding IsMedicOnWay}"
-                        BackgroundColor="#E8E4DC"
-                        StrokeThickness="0"
-                        StrokeShape="RoundRectangle 24"
-                        HeightRequest="200"
-                        AutomationProperties.IsInAccessibleTree="False">
-                    <Label Text="{x:Static res:AppResources.Medic_MapPlaceholder}"
-                           TextColor="{StaticResource Crimson}"
-                           FontSize="18"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
-                </Border>
-            </VerticalStackLayout>
-
-            <!-- Bottom actions -->
             <VerticalStackLayout Grid.Row="2" Spacing="12">
-                <Button Text="{x:Static res:AppResources.Status_Cancel}"
-                        BackgroundColor="{StaticResource CardGray}"
-                        TextColor="{StaticResource Crimson}"
-                        FontSize="20" FontAttributes="Bold"
-                        CornerRadius="16" HeightRequest="56"
-                        IsVisible="{Binding IsWaiting}"
-                        Command="{Binding CancelAlertCommand}" />
-
-                <Button Text="{x:Static res:AppResources.Status_FalseAlarm}"
-                        BackgroundColor="Transparent"
-                        TextColor="{StaticResource Crimson}"
-                        FontSize="16" FontAttributes="Bold"
-                        Command="{Binding ReportFalseAlarmCommand}" />
+                <Button Text="{x:Static res:AppResources.Status_Cancel}" BackgroundColor="{StaticResource CardGray}" TextColor="{StaticResource Crimson}" FontSize="20" FontAttributes="Bold" CornerRadius="16" MinimumHeightRequest="56" IsVisible="{Binding CanCancel}" Command="{Binding CancelAlertCommand}" />
+                <Button Text="{x:Static res:AppResources.Status_FalseAlarm}" BackgroundColor="Transparent" TextColor="{StaticResource Crimson}" FontSize="16" FontAttributes="Bold" MinimumHeightRequest="48" IsVisible="{Binding CanReportFalseAlarm}" Command="{Binding ReportFalseAlarmCommand}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Crimson}" />
             </VerticalStackLayout>
         </Grid>
     </Border>
