@@ -13,10 +13,19 @@ namespace NearAid.ViewModels;
 public partial class MedicStatusViewModel : ObservableObject
 {
     private readonly INavigationService _navigation;
+    private readonly ISignalRService _signalR;
+    private readonly ISessionService _session;
 
-    public MedicStatusViewModel(INavigationService navigation)
+    public string AlertId { get; set; } = "demo-alert";
+
+    public MedicStatusViewModel(
+        INavigationService navigation,
+        ISignalRService signalR,
+        ISessionService session)
     {
         _navigation = navigation;
+        _signalR = signalR;
+        _session = session;
         _statusText = AppResources.MedicStatus_Accepted;
         _distanceText = string.Empty;
     }
@@ -34,26 +43,32 @@ public partial class MedicStatusViewModel : ObservableObject
     private bool _hasArrived;
 
     [RelayCommand]
-    private void MarkEnRoute()
+    private async Task MarkEnRoute()
     {
         IsEnRoute = true;
         StatusText = AppResources.Status_EnRoute;
-        // TODO: notify the server via SignalR.
+        if (_signalR.IsConnected)
+            await _signalR.UpdateAlertStatusAsync(AlertId, "EnRoute", _session.UserName);
     }
 
     [RelayCommand]
-    private void MarkArrived()
+    private async Task MarkArrived()
     {
         IsEnRoute = false;
         HasArrived = true;
         StatusText = AppResources.Status_Arrived;
-        // TODO: notify the server via SignalR.
+        if (_signalR.IsConnected)
+            await _signalR.UpdateAlertStatusAsync(AlertId, "Arrived", _session.UserName);
     }
 
     [RelayCommand]
     private async Task CloseAlert()
     {
-        // TODO: tell the server the alert is closed.
+        if (_signalR.IsConnected)
+        {
+            await _signalR.UpdateAlertStatusAsync(AlertId, "Closed", _session.UserName);
+            await _signalR.LeaveAlertAsync(AlertId);
+        }
         await _navigation.GoToAsync($"//{Routes.MedicView}");
     }
 }

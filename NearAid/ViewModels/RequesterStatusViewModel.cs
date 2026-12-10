@@ -13,13 +13,47 @@ namespace NearAid.ViewModels;
 public partial class RequesterStatusViewModel : ObservableObject
 {
     private readonly INavigationService _navigation;
+    private readonly ISignalRService _signalR;
 
-    public RequesterStatusViewModel(INavigationService navigation)
+    public string AlertId { get; set; } = "demo-alert";
+
+    public RequesterStatusViewModel(INavigationService navigation, ISignalRService signalR)
     {
         _navigation = navigation;
+        _signalR = signalR;
         // Default state: searching for a nearby medic.
         _statusText = AppResources.Status_Searching;
         _statusDetail = AppResources.Status_SearchingDetail;
+
+        _signalR.OnAlertStatusChanged += HandleAlertStatusChanged;
+    }
+
+    private void HandleAlertStatusChanged(AlertStatusEvent evt)
+    {
+        if (!string.Equals(evt.AlertId, AlertId, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            var medicName = string.IsNullOrWhiteSpace(evt.MedicName) ? "Medic" : evt.MedicName;
+            switch (evt.Status)
+            {
+                case "Accepted":
+                    OnMedicAccepted(medicName);
+                    break;
+                case "EnRoute":
+                    OnMedicEnRoute(medicName);
+                    break;
+                case "Arrived":
+                    OnMedicArrived();
+                    break;
+                case "Closed":
+                case "Cancelled":
+                case "FalseAlarm":
+                    _ = _navigation.GoToAsync($"//{Routes.Help}");
+                    break;
+            }
+        });
     }
 
     [ObservableProperty]

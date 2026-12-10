@@ -25,6 +25,10 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ILocationService, LocationService>();
 		builder.Services.AddSingleton<ICheckInService, CheckInService>();
 
+		// Student C – M2: SignalR real-time connection and FCM device token registration
+		builder.Services.AddSingleton<ISignalRService, SignalRService>();
+		builder.Services.AddSingleton<IDeviceTokenService, DeviceTokenService>();
+
 		// ViewModels
 		builder.Services.AddTransient<HelpViewModel>();
 		builder.Services.AddTransient<MedicViewViewModel>();
