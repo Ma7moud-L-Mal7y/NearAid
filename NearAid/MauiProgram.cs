@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using NearAid.Services;
 using NearAid.ViewModels;
 using NearAid.Views;
@@ -24,8 +24,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IAuthService, AuthService>();
 		builder.Services.AddSingleton<ILocationService, LocationService>();
 		builder.Services.AddSingleton<ICheckInService, CheckInService>();
-
-		// Student C – M2: SignalR real-time connection and FCM device token registration
+		builder.Services.AddSingleton<IAvailabilityApi, AvailabilityApi>();
 		builder.Services.AddSingleton<ISignalRService, SignalRService>();
 		builder.Services.AddSingleton<IDeviceTokenService, DeviceTokenService>();
 
