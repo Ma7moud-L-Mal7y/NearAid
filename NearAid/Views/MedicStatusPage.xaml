@@ -22,11 +22,8 @@
 
             <ScrollView Grid.Row="1">
                 <VerticalStackLayout Spacing="20" VerticalOptions="Center">
-                    <Border BackgroundColor="#E8E4DC" StrokeThickness="0" StrokeShape="RoundRectangle 24" HeightRequest="240" Padding="16">
-                        <VerticalStackLayout VerticalOptions="Center" Spacing="8">
-                            <Label Text="{x:Static res:AppResources.Status_MapPlaceholderTitle}" TextColor="{StaticResource Crimson}" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" />
-                            <Label Text="{x:Static res:AppResources.MedicStatus_LocationPlaceholder}" TextColor="#4A1A22" FontSize="15" HorizontalTextAlignment="Center" />
-                        </VerticalStackLayout>
+                    <Border BackgroundColor="#E8E4DC" StrokeThickness="0" StrokeShape="RoundRectangle 24" HeightRequest="240" Padding="0">
+                        <ContentView x:Name="MapHost" />
                     </Border>
 
                     <Border BackgroundColor="{StaticResource CardGray}" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="16,12">

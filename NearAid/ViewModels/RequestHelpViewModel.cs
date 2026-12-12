@@ -98,6 +98,11 @@ public partial class RequestHelpViewModel : ObservableObject
             StatusMessage = AppResources.Request_HelpRequested;
             await _navigation.GoToAsync($"{Routes.RequesterStatus}?alertId={alert.AlertId}");
         }
+        catch (InvalidOperationException ex)
+        {
+            StatusMessage = ex.Message;
+            System.Diagnostics.Debug.WriteLine($"[RequestHelp] {ex}");
+        }
         catch (Exception ex)
         {
             StatusMessage = AppResources.Request_Failed;

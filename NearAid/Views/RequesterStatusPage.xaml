@@ -35,11 +35,8 @@
 
                     <Label Text="{Binding StatusDetail}" FontSize="18" TextColor="#3A0A16" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding StatusDetail}" />
 
-                    <Border BackgroundColor="#E8E4DC" StrokeThickness="0" StrokeShape="RoundRectangle 24" HeightRequest="200" Padding="16">
-                        <VerticalStackLayout VerticalOptions="Center" Spacing="8">
-                            <Label Text="{x:Static res:AppResources.Status_MapPlaceholderTitle}" TextColor="{StaticResource Crimson}" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" />
-                            <Label Text="{x:Static res:AppResources.Status_MapPlaceholderBody}" TextColor="#4A1A22" FontSize="15" HorizontalTextAlignment="Center" />
-                        </VerticalStackLayout>
+                    <Border BackgroundColor="#E8E4DC" StrokeThickness="0" StrokeShape="RoundRectangle 24" HeightRequest="220" Padding="0">
+                        <ContentView x:Name="MapHost" />
                     </Border>
                 </VerticalStackLayout>
             </ScrollView>

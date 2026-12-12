@@ -15,5 +15,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.RequestHelp, typeof(RequestHelpPage));
         Routing.RegisterRoute(Routes.RequesterStatus, typeof(RequesterStatusPage));
         Routing.RegisterRoute(Routes.MedicStatus, typeof(MedicStatusPage));
+        Routing.RegisterRoute(Routes.Settings, typeof(SettingsPage));
+        Routing.RegisterRoute(Routes.AvailabilitySchedule, typeof(AvailabilitySchedulePage));
     }
 }

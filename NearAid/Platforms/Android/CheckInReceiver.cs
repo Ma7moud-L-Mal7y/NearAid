@@ -140,7 +140,27 @@ public class CheckInReceiver : BroadcastReceiver
         if (!CheckInService.IsActive())
             return;
 
+        if (IsInQuietHours(DateTime.Now.TimeOfDay))
+        {
+            CheckInNotificationHelper.Cancel(context);
+            return;
+        }
+
         CheckInNotificationHelper.Show(context);
+    }
+
+    private static bool IsInQuietHours(TimeSpan now)
+    {
+        if (!Preferences.Default.Get("quiet_hours_enabled", false))
+            return false;
+
+        var start = TimeSpan.FromMinutes(Preferences.Default.Get("quiet_hours_start_minutes", 22 * 60));
+        var end = TimeSpan.FromMinutes(Preferences.Default.Get("quiet_hours_end_minutes", 8 * 60));
+
+        // Handles overnight windows like 22:00 -> 08:00 as well as same-day windows.
+        return start <= end
+            ? now >= start && now < end
+            : now >= start || now < end;
     }
 
     private static void Notify(Context context, string title, string message)

@@ -11,10 +11,11 @@ public partial class MedicViewPage : ContentPage
         BindingContext = _vm = viewModel;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
+        await _vm.RefreshSessionAsync();
         _vm.StartTimer(Dispatcher);
-        _ = _vm.LoadIncomingAlertsAsync();
+        await _vm.LoadIncomingAlertsAsync();
     }
 }

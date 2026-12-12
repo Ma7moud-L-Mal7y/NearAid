@@ -12,7 +12,7 @@ public static class ApiConfig
     public const bool UsePhysicalDevice = true;
 
     // LAN IP of the machine running NearAid.Api (used only when UsePhysicalDevice is true).
-    public const string PhysicalDeviceHost = "192.168.1.6";
+    public const string PhysicalDeviceHost = "127.0.0.1";
 
     // Match launchSettings.json http profile.
     public const int HttpPort = 5187;

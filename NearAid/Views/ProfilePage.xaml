@@ -54,11 +54,11 @@
                             </Border>
                             <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
                                 <Label Text="{x:Static res:AppResources.Profile_Title}" FontSize="30" FontAttributes="Bold" TextColor="{StaticResource CoralText}" />
-                                <HorizontalStackLayout Spacing="8">
-                                    <Button Text="{x:Static res:AppResources.Profile_Settings}" Style="{StaticResource TextAction}" Command="{Binding OpenSettingsCommand}" />
-                                    <Button Text="{x:Static res:AppResources.Profile_Accessibility}" Style="{StaticResource TextAction}" Command="{Binding OpenAccessibilityCommand}" />
+                                <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignItems="Center">
+                                    <Button Text="{x:Static res:AppResources.Profile_Settings}" Style="{StaticResource TextAction}" Command="{Binding OpenSettingsCommand}" Margin="0,0,12,0" />
+                                    <Button Text="{x:Static res:AppResources.Profile_Accessibility}" Style="{StaticResource TextAction}" Command="{Binding OpenAccessibilityCommand}" Margin="0,0,12,0" />
                                     <Button Text="Sign out" Style="{StaticResource TextAction}" Command="{Binding SignOutCommand}" />
-                                </HorizontalStackLayout>
+                                </FlexLayout>
                             </VerticalStackLayout>
                         </Grid>
                     </Border>

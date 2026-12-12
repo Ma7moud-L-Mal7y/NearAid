@@ -28,10 +28,24 @@
             StrokeThickness="0"
             StrokeShape="RoundRectangle 40,40,0,0"
             Margin="0,24,0,0">
-        <Grid RowDefinitions="*,Auto" Padding="24,0,24,24">
+        <Grid RowDefinitions="Auto,*,Auto" Padding="24,16,24,24">
+
+            <!-- Top-right Profile button (same as MedicViewPage) -->
+            <Button Grid.Row="0"
+                    Text="{Binding Initial}"
+                    Command="{Binding OpenProfileCommand}"
+                    BackgroundColor="{StaticResource Crimson}"
+                    TextColor="White"
+                    FontSize="22"
+                    FontAttributes="Bold"
+                    WidthRequest="52"
+                    HeightRequest="52"
+                    CornerRadius="26"
+                    HorizontalOptions="End"
+                    SemanticProperties.Description="Profile" />
 
             <!-- Main action: big Request Medic circle -->
-            <Button Grid.Row="0"
+            <Button Grid.Row="1"
                     Text="{x:Static res:AppResources.Help_RequestMedic}"
                     Command="{Binding RequestMedicCommand}"
                     IsEnabled="{Binding CanRequest}"
@@ -48,7 +62,7 @@
                     SemanticProperties.Hint="{x:Static res:AppResources.Help_RequestHint}" />
 
             <!-- Bystander / Medic switch -->
-            <Border Grid.Row="1"
+            <Border Grid.Row="2"
                     BackgroundColor="{StaticResource Crimson}"
                     StrokeThickness="0"
                     StrokeShape="RoundRectangle 28"

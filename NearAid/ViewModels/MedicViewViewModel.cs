@@ -37,6 +37,12 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
         ? _session.UserName[..1].ToUpperInvariant()
         : "?";
 
+    public async Task RefreshSessionAsync()
+    {
+        await _session.LoadSessionAsync();
+        OnPropertyChanged(nameof(Initial));
+    }
+
     public bool IsDebugBuild =>
 #if DEBUG
         true;
@@ -158,9 +164,17 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
     [RelayCommand]
     public async Task LoadIncomingAlertsAsync()
     {
-        if (_alerts is not RealAlertService realAlerts || !_session.IsSignedIn)
+        if (_alerts is not RealAlertService realAlerts)
             return;
 
+        if (!_session.IsSignedIn)
+        {
+            ActionMessage = "Please sign in as an approved Medic to check for alerts.";
+            return;
+        }
+
+        IsBusy = true;
+        ActionMessage = string.Empty;
         try
         {
             var incoming = await realAlerts.GetIncomingAlertsAsync();
@@ -175,10 +189,19 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
                     CreatedAt = first.CreatedAt
                 });
             }
+            else
+            {
+                ActionMessage = "No incoming alerts nearby right now.";
+            }
         }
         catch (Exception ex)
         {
+            ActionMessage = $"Could not check alerts: {ex.Message}";
             System.Diagnostics.Debug.WriteLine($"[MedicView] LoadIncomingAlertsAsync failed: {ex.Message}");
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 

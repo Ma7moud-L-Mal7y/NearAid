@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using NearAid.Services;
 using NearAid.ViewModels;
 using NearAid.Views;
+using SkiaSharp.Views.Maui.Controls.Hosting;
 
 namespace NearAid;
 
@@ -12,6 +13,7 @@ public static class MauiProgram
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
+			.UseSkiaSharp()
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -44,6 +46,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<ProfileViewModel>();
 		builder.Services.AddTransient<RequesterStatusViewModel>();
 		builder.Services.AddTransient<MedicStatusViewModel>();
+		builder.Services.AddTransient<SettingsViewModel>();
+		builder.Services.AddTransient<AvailabilityScheduleViewModel>();
 
 		// Pages
 		builder.Services.AddTransient<HelpPage>();
@@ -55,6 +59,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<ProfilePage>();
 		builder.Services.AddTransient<RequesterStatusPage>();
 		builder.Services.AddTransient<MedicStatusPage>();
+		builder.Services.AddTransient<SettingsPage>();
+		builder.Services.AddTransient<AvailabilitySchedulePage>();
 
 #if DEBUG
 		builder.Logging.AddDebug();

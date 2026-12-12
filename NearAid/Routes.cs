@@ -11,4 +11,6 @@ public static class Routes
     public const string RequestHelp = "RequestHelp";
     public const string RequesterStatus = "RequesterStatusPage";
     public const string MedicStatus = "MedicStatusPage";
+    public const string Settings = "SettingsPage";
+    public const string AvailabilitySchedule = "AvailabilitySchedulePage";
 }

@@ -2,8 +2,7 @@ namespace NearAid.Services;
 
 /// <summary>
 /// Uses MAUI's built-in <see cref="Permissions"/> and <see cref="Geolocation"/> APIs
-/// to request runtime location access and fetch the current GPS fix.
-/// These APIs delegate to the Android location provider under the hood.
+/// to request runtime location access and fetch the current GPS fix quickly.
 /// </summary>
 public class LocationService : ILocationService
 {
@@ -31,11 +30,19 @@ public class LocationService : ILocationService
             if (!hasPermission)
                 return null;
 
-            var request = new GeolocationRequest(GeolocationAccuracy.High, TimeSpan.FromSeconds(15));
+            // Use a recent cached fix first so UI/requests don't stall 15s indoors waiting for GPS.
+            var lastKnown = await Geolocation.Default.GetLastKnownLocationAsync();
+            if (lastKnown is not null && DateTimeOffset.UtcNow - lastKnown.Timestamp < TimeSpan.FromMinutes(5))
+                return (lastKnown.Latitude, lastKnown.Longitude);
+
+            var request = new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(5));
             var location = await Geolocation.Default.GetLocationAsync(request);
 
             if (location is not null)
                 return (location.Latitude, location.Longitude);
+
+            if (lastKnown is not null)
+                return (lastKnown.Latitude, lastKnown.Longitude);
         }
         catch (Exception ex)
         {

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:NearAid.ViewModels"
+             x:Class="NearAid.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#FF6B6B">
+
+    <ContentPage.Resources>
+        <Color x:Key="CoralText">#D94550</Color>
+        <Color x:Key="Crimson">#990033</Color>
+        <Color x:Key="CardGray">#E8E4E4</Color>
+    </ContentPage.Resources>
+
+    <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 40,40,0,0" Margin="0,24,0,0">
+        <Grid RowDefinitions="Auto,*,Auto" Padding="24" RowSpacing="16">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                <Label Text="Settings" FontSize="32" FontAttributes="Bold" TextColor="{StaticResource CoralText}" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="‹" WidthRequest="48" HeightRequest="48" CornerRadius="24" Padding="0" FontSize="28" TextColor="White" BackgroundColor="{StaticResource CoralText}" Command="{Binding GoBackCommand}" />
+            </Grid>
+
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Spacing="16">
+                    <Border BackgroundColor="{StaticResource CardGray}" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Emergency Call Number" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Crimson}" />
+                            <Entry Text="{Binding EmergencyNumber}" Keyboard="Telephone" BackgroundColor="White" TextColor="#111111" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border BackgroundColor="{StaticResource CardGray}" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16">
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Push Notifications" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Crimson}" VerticalOptions="Center" />
+                                <Switch Grid.Column="1" IsToggled="{Binding NotificationsEnabled}" OnColor="{StaticResource Crimson}" ThumbColor="White" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Alert Sound &amp; Vibration" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Crimson}" VerticalOptions="Center" />
+                                <Switch Grid.Column="1" IsToggled="{Binding SoundEnabled}" OnColor="{StaticResource Crimson}" ThumbColor="White" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border BackgroundColor="{StaticResource CardGray}" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="About NearAid" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Crimson}" />
+                            <Label Text="{Binding AppVersion, StringFormat='Version: {0}'}" FontSize="15" TextColor="#333333" />
+                            <Label Text="{Binding ApiBaseUrl, StringFormat='Server: {0}'}" FontSize="14" TextColor="#555555" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label Text="{Binding SavedMessage}" IsVisible="{Binding HasSavedMessage}" TextColor="#2E7D32" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <Button Grid.Row="2" Text="Save Settings" BackgroundColor="{StaticResource Crimson}" TextColor="White" FontSize="20" FontAttributes="Bold" CornerRadius="16" HeightRequest="56" Command="{Binding SaveCommand}" />
+        </Grid>
+    </Border>
+</ContentPage>

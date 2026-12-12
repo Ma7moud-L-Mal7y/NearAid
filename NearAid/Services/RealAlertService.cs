@@ -41,6 +41,7 @@ public class RealAlertService : IAlertService, IDisposable
 
     public async Task<AlertResponse> CreateAlertAsync(double latitude, double longitude, string? notes = null, CancellationToken ct = default)
     {
+        await _session.LoadSessionAsync();
         ApplyAuth();
         var response = await _http.PostAsJsonAsync("/api/alerts", new CreateAlertRequest
         {
@@ -50,6 +51,9 @@ public class RealAlertService : IAlertService, IDisposable
         }, JsonOptions, ct);
 
         await EnsureAuthorizedAsync(response);
+        if (response.StatusCode == HttpStatusCode.Forbidden)
+            throw new InvalidOperationException("Only Requester (Bystander) accounts can send help requests. Sign out and sign in as a Requester.");
+
         response.EnsureSuccessStatusCode();
 
         var alert = await response.Content.ReadFromJsonAsync<AlertResponse>(JsonOptions, ct)

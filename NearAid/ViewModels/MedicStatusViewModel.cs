@@ -48,6 +48,9 @@ public partial class MedicStatusViewModel : ObservableObject
     [ObservableProperty] private bool _isEnRoute;
     [ObservableProperty] private bool _hasArrived;
     [ObservableProperty] private string _actionMessage = string.Empty;
+    [ObservableProperty] private double? _mapLat;
+    [ObservableProperty] private double? _mapLon;
+    public event Action<double, double>? MapCoordinatesUpdated;
     public bool HasActionMessage => !string.IsNullOrWhiteSpace(ActionMessage);
     partial void OnActionMessageChanged(string value) => OnPropertyChanged(nameof(HasActionMessage));
 
@@ -61,6 +64,9 @@ public partial class MedicStatusViewModel : ObservableObject
             if (alert.RequesterLat.HasValue && alert.RequesterLon.HasValue)
             {
                 DistanceText = $"Requester: {alert.RequesterLat.Value:F5}, {alert.RequesterLon.Value:F5}";
+                MapLat = alert.RequesterLat.Value;
+                MapLon = alert.RequesterLon.Value;
+                MapCoordinatesUpdated?.Invoke(alert.RequesterLat.Value, alert.RequesterLon.Value);
             }
         }
     }
@@ -68,7 +74,17 @@ public partial class MedicStatusViewModel : ObservableObject
     private void OnAlertChanged(Shared.DTOs.AlertResponse alert)
     {
         if (alert.AlertId != AlertId) return;
-        RunOnMain(() => Apply(alert.Status));
+        RunOnMain(() =>
+        {
+            Apply(alert.Status);
+            if (alert.RequesterLat.HasValue && alert.RequesterLon.HasValue)
+            {
+                DistanceText = $"Requester: {alert.RequesterLat.Value:F5}, {alert.RequesterLon.Value:F5}";
+                MapLat = alert.RequesterLat.Value;
+                MapLon = alert.RequesterLon.Value;
+                MapCoordinatesUpdated?.Invoke(alert.RequesterLat.Value, alert.RequesterLon.Value);
+            }
+        });
     }
 
     private void Apply(AlertStatus status)

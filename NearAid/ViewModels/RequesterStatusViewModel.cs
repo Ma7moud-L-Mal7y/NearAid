@@ -42,6 +42,10 @@ public partial class RequesterStatusViewModel : ObservableObject
     [ObservableProperty] private bool _isMedicOnWay;
     [ObservableProperty] private bool _hasArrived;
     [ObservableProperty] private bool _isBusy;
+    [ObservableProperty] private double? _mapLat;
+    [ObservableProperty] private double? _mapLon;
+
+    public event Action<double, double>? MapCoordinatesUpdated;
 
     public bool CanCancel => IsWaiting && AlertId > 0;
     public bool CanReportFalseAlarm => AlertId > 0 && !HasArrived && StatusText != AppResources.Status_Closed;
@@ -54,13 +58,29 @@ public partial class RequesterStatusViewModel : ObservableObject
     {
         if (AlertId <= 0) return;
         var alert = await _alerts.GetAlertAsync(AlertId);
-        if (alert is not null) ApplyStatus(alert.Status, alert.AcceptedMedicName);
+        if (alert is not null)
+        {
+            ApplyStatus(alert.Status, alert.AcceptedMedicName);
+            UpdateCoordinates(alert.RequesterLat, alert.RequesterLon);
+        }
     }
 
     private void HandleAlertChanged(Shared.DTOs.AlertResponse alert)
     {
         if (alert.AlertId != AlertId) return;
-        RunOnMain(() => ApplyStatus(alert.Status, alert.AcceptedMedicName));
+        RunOnMain(() =>
+        {
+            ApplyStatus(alert.Status, alert.AcceptedMedicName);
+            UpdateCoordinates(alert.RequesterLat, alert.RequesterLon);
+        });
+    }
+
+    private void UpdateCoordinates(double? lat, double? lon)
+    {
+        if (!lat.HasValue || !lon.HasValue) return;
+        MapLat = lat.Value;
+        MapLon = lon.Value;
+        MapCoordinatesUpdated?.Invoke(lat.Value, lon.Value);
     }
 
     private void HandleAlertStatusChanged(AlertStatusEvent evt)

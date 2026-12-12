@@ -192,6 +192,47 @@ namespace NearAid.Api.Migrations
                     b.ToTable("AdminAuditLogs");
                 });
 
+            modelBuilder.Entity("NearAid.Api.Data.AlertRecipient", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlertId")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("DistanceMeters")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("MedicUserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("NotifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Response")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("SearchStep")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicUserId");
+
+                    b.HasIndex("AlertId", "MedicUserId")
+                        .IsUnique();
+
+                    b.ToTable("AlertRecipients");
+                });
+
             modelBuilder.Entity("NearAid.Api.Data.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -533,6 +574,25 @@ namespace NearAid.Api.Migrations
                     b.Navigation("MedicProfile");
                 });
 
+            modelBuilder.Entity("NearAid.Api.Data.AlertRecipient", b =>
+                {
+                    b.HasOne("NearAid.Api.Data.EmergencyAlert", "Alert")
+                        .WithMany()
+                        .HasForeignKey("AlertId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NearAid.Api.Data.ApplicationUser", "MedicUser")
+                        .WithMany()
+                        .HasForeignKey("MedicUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Alert");
+
+                    b.Navigation("MedicUser");
+                });
+
             modelBuilder.Entity("NearAid.Api.Data.DeviceToken", b =>
                 {
                     b.HasOne("NearAid.Api.Data.ApplicationUser", "User")
@@ -597,66 +657,6 @@ namespace NearAid.Api.Migrations
             modelBuilder.Entity("NearAid.Api.Data.MedicProfile", b =>
                 {
                     b.Navigation("Documents");
-                });
-
-            modelBuilder.Entity("NearAid.Api.Data.AlertRecipient", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AlertId")
-                        .HasColumnType("integer");
-
-                    b.Property<double>("DistanceMeters")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("MedicUserId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("NotifiedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("RespondedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Response")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("SearchStep")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MedicUserId");
-
-                    b.HasIndex("AlertId", "MedicUserId")
-                        .IsUnique();
-
-                    b.ToTable("AlertRecipients");
-                });
-
-            modelBuilder.Entity("NearAid.Api.Data.AlertRecipient", b =>
-                {
-                    b.HasOne("NearAid.Api.Data.EmergencyAlert", "Alert")
-                        .WithMany()
-                        .HasForeignKey("AlertId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("NearAid.Api.Data.ApplicationUser", "MedicUser")
-                        .WithMany()
-                        .HasForeignKey("MedicUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Alert");
-
-                    b.Navigation("MedicUser");
                 });
 #pragma warning restore 612, 618
         }

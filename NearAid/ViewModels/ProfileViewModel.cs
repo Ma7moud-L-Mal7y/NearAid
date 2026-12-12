@@ -13,6 +13,7 @@ public partial class ProfileViewModel : ObservableObject
     private readonly ILocationService _location;
     private readonly IAvailabilityApi _availabilityApi;
     private readonly IAuthService _auth;
+    private readonly IDialogService? _dialogs;
 
     public ProfileViewModel(
         INavigationService navigation,
@@ -20,7 +21,8 @@ public partial class ProfileViewModel : ObservableObject
         ICheckInService checkIn,
         ILocationService location,
         IAvailabilityApi availabilityApi,
-        IAuthService auth)
+        IAuthService auth,
+        IDialogService? dialogs = null)
     {
         _navigation = navigation;
         _session = session;
@@ -28,10 +30,17 @@ public partial class ProfileViewModel : ObservableObject
         _location = location;
         _availabilityApi = availabilityApi;
         _auth = auth;
+        _dialogs = dialogs;
         _isAvailable = _checkIn.IsRunning;
     }
 
     public string Initial => string.IsNullOrWhiteSpace(_session.UserName) ? "?" : _session.UserName[..1].ToUpperInvariant();
+
+    public async Task RefreshSessionAsync()
+    {
+        await _session.LoadSessionAsync();
+        OnPropertyChanged(nameof(Initial));
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAvailableUntil))]
@@ -158,8 +167,8 @@ public partial class ProfileViewModel : ObservableObject
     }
 
     [RelayCommand] private Task GoBack() => _navigation.GoToAsync("..");
-    [RelayCommand] private void OpenSettings() { }
-    [RelayCommand] private void OpenAccessibility() { }
+    [RelayCommand] private Task OpenSettings() => _navigation.GoToAsync(Routes.Settings);
+    [RelayCommand] private Task OpenAccessibility() => _navigation.GoToAsync(Routes.AvailabilitySchedule);
     [RelayCommand] private void AddCertification() { }
 
     [RelayCommand]
