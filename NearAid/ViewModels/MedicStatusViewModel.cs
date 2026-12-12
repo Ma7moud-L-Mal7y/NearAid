@@ -15,14 +15,22 @@ public partial class MedicStatusViewModel : ObservableObject
     private readonly ISessionService _session;
     private readonly IAlertService _alerts;
     private readonly IDialogService _dialogs;
+    private readonly IAlertTimingService? _timing;
 
-    public MedicStatusViewModel(INavigationService navigation, ISignalRService signalR, ISessionService session, IAlertService alerts, IDialogService dialogs)
+    public MedicStatusViewModel(
+        INavigationService navigation,
+        ISignalRService signalR,
+        ISessionService session,
+        IAlertService alerts,
+        IDialogService dialogs,
+        IAlertTimingService? timing = null)
     {
         _navigation = navigation;
         _signalR = signalR;
         _session = session;
         _alerts = alerts;
         _dialogs = dialogs;
+        _timing = timing;
         _statusText = AppResources.MedicStatus_Accepted;
         _distanceText = AppResources.MedicStatus_LocationPlaceholder;
         _alerts.AlertChanged += OnAlertChanged;
@@ -47,7 +55,14 @@ public partial class MedicStatusViewModel : ObservableObject
     {
         if (AlertId <= 0) return;
         var alert = await _alerts.GetAlertAsync(AlertId);
-        if (alert is not null) Apply(alert.Status);
+        if (alert is not null)
+        {
+            Apply(alert.Status);
+            if (alert.RequesterLat.HasValue && alert.RequesterLon.HasValue)
+            {
+                DistanceText = $"Requester: {alert.RequesterLat.Value:F5}, {alert.RequesterLon.Value:F5}";
+            }
+        }
     }
 
     private void OnAlertChanged(Shared.DTOs.AlertResponse alert)
@@ -79,6 +94,7 @@ public partial class MedicStatusViewModel : ObservableObject
     {
         if (AlertId <= 0) return;
         await _alerts.MarkEnRouteAsync(AlertId);
+        _timing?.Record(AlertId, "Medic", "status_enroute");
         IsEnRoute = true; HasArrived = false; StatusText = AppResources.Status_EnRoute;
         ActionMessage = AppResources.MedicStatus_EnRouteConfirmed;
         if (_signalR.IsConnected) await _signalR.UpdateAlertStatusAsync(AlertId.ToString(), "EnRoute", _session.UserName);
@@ -89,6 +105,7 @@ public partial class MedicStatusViewModel : ObservableObject
     {
         if (AlertId <= 0) return;
         await _alerts.MarkArrivedAsync(AlertId);
+        _timing?.Record(AlertId, "Medic", "status_arrived");
         IsEnRoute = false; HasArrived = true; StatusText = AppResources.Status_Arrived;
         ActionMessage = AppResources.MedicStatus_ArrivedConfirmed;
         if (_signalR.IsConnected) await _signalR.UpdateAlertStatusAsync(AlertId.ToString(), "Arrived", _session.UserName);
@@ -99,6 +116,7 @@ public partial class MedicStatusViewModel : ObservableObject
     {
         if (AlertId <= 0) return;
         await _alerts.CompleteAsync(AlertId);
+        _timing?.Record(AlertId, "Medic", "status_closed");
         if (_signalR.IsConnected)
         {
             await _signalR.UpdateAlertStatusAsync(AlertId.ToString(), "Closed", _session.UserName);

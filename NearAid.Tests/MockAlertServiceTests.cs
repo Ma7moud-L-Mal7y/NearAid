@@ -38,18 +38,28 @@ public class MockAlertServiceTests
     {
         var svc = new MockAlertService { StepDelay = TimeSpan.FromMilliseconds(20) };
         var seen = new List<AlertStatus>();
-        svc.AlertChanged += a => seen.Add(a.Status);
+        var closedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        svc.AlertChanged += a =>
+        {
+            lock (seen) seen.Add(a.Status);
+            if (a.Status == AlertStatus.Closed)
+                closedTcs.TrySetResult();
+        };
 
         var created = await svc.CreateAlertAsync(30.1, 31.2);
-        await Task.Delay(250);
+        var completed = await Task.WhenAny(closedTcs.Task, Task.Delay(TimeSpan.FromSeconds(5)));
+        Assert.Same(closedTcs.Task, completed);
 
         var final = await svc.GetAlertAsync(created.AlertId);
         Assert.NotNull(final);
         Assert.Equal(AlertStatus.Closed, final!.Status);
-        Assert.Contains(AlertStatus.Accepted, seen);
-        Assert.Contains(AlertStatus.EnRoute, seen);
-        Assert.Contains(AlertStatus.Arrived, seen);
-        Assert.Contains(AlertStatus.Closed, seen);
+        lock (seen)
+        {
+            Assert.Contains(AlertStatus.Accepted, seen);
+            Assert.Contains(AlertStatus.EnRoute, seen);
+            Assert.Contains(AlertStatus.Arrived, seen);
+            Assert.Contains(AlertStatus.Closed, seen);
+        }
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR.Client;
+using NearAid.Shared.Services;
 
 namespace NearAid.Services;
 
@@ -35,6 +36,12 @@ public interface ISignalRService
     /// Fired when an alert's status changes (notified, accepted, en route, etc.).
     /// </summary>
     event Action<AlertStatusEvent>? OnAlertStatusChanged;
+
+    /// <summary>Fired when a nearby emergency alert is dispatched to this medic.</summary>
+    event Action<IncomingAlertEvent>? OnIncomingAlert;
+
+    /// <summary>Fired when an incoming alert is accepted by another medic or closed.</summary>
+    event Action<int>? OnAlertReleased;
 
     /// <summary>Fired when a Pong response is received (for connection testing).</summary>
     event Action<string>? OnPong;

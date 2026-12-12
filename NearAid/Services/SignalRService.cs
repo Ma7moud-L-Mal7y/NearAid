@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR.Client;
+using NearAid.Shared.Services;
 using System.Text.Json;
 
 namespace NearAid.Services;
@@ -14,6 +15,8 @@ public class SignalRService : ISignalRService, IAsyncDisposable
 
     public event Action<VerificationStatusEvent>? OnVerificationStatusChanged;
     public event Action<AlertStatusEvent>? OnAlertStatusChanged;
+    public event Action<IncomingAlertEvent>? OnIncomingAlert;
+    public event Action<int>? OnAlertReleased;
     public event Action<string>? OnPong;
     public event Action<Exception?>? OnDisconnected;
     public event Action<string?>? OnReconnected;
@@ -80,6 +83,34 @@ public class SignalRService : ISignalRService, IAsyncDisposable
             OnAlertStatusChanged?.Invoke(evt);
         });
 
+        _hub.On<JsonElement>("IncomingAlert", payload =>
+        {
+            var alertId = TryGetInt(payload, "AlertId", "alertId");
+            if (alertId <= 0) return;
+
+            var evt = new IncomingAlertEvent
+            {
+                AlertId = alertId,
+                EmergencyType = TryGetString(payload, "EmergencyType", "emergencyType") ?? "Other",
+                DistanceMeters = TryGetDouble(payload, "DistanceMeters", "distanceMeters"),
+                CreatedAt = payload.TryGetProperty("CreatedAt", out var c) && c.TryGetDateTime(out var dt)
+                    ? dt
+                    : payload.TryGetProperty("createdAt", out var c2) && c2.TryGetDateTime(out var dt2)
+                        ? dt2
+                        : DateTime.UtcNow
+            };
+            OnIncomingAlert?.Invoke(evt);
+        });
+
+        _hub.On<JsonElement>("AlertReleased", payload =>
+        {
+            var alertId = TryGetInt(payload, "AlertId", "alertId");
+            if (alertId > 0)
+            {
+                OnAlertReleased?.Invoke(alertId);
+            }
+        });
+
         _hub.On<string>("Pong", message => OnPong?.Invoke(message));
         _hub.Closed += ex => { OnDisconnected?.Invoke(ex); return Task.CompletedTask; };
         _hub.Reconnected += id => { OnReconnected?.Invoke(id); return Task.CompletedTask; };
@@ -104,4 +135,22 @@ public class SignalRService : ISignalRService, IAsyncDisposable
         _hub is null ? Task.CompletedTask : _hub.InvokeAsync("UpdateAlertStatus", alertId, status, medicName);
 
     public async ValueTask DisposeAsync() => await DisconnectAsync();
+
+    private static string? TryGetString(JsonElement el, string pascal, string camel) =>
+        el.TryGetProperty(pascal, out var p) ? p.GetString() :
+        el.TryGetProperty(camel, out var c) ? c.GetString() : null;
+
+    private static int TryGetInt(JsonElement el, string pascal, string camel)
+    {
+        if (el.TryGetProperty(pascal, out var p) && p.TryGetInt32(out var v1)) return v1;
+        if (el.TryGetProperty(camel, out var c) && c.TryGetInt32(out var v2)) return v2;
+        return 0;
+    }
+
+    private static double TryGetDouble(JsonElement el, string pascal, string camel)
+    {
+        if (el.TryGetProperty(pascal, out var p) && p.TryGetDouble(out var v1)) return v1;
+        if (el.TryGetProperty(camel, out var c) && c.TryGetDouble(out var v2)) return v2;
+        return 0;
+    }
 }

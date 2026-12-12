@@ -7,6 +7,7 @@ public enum AlertStatus
 {
     Created,
     Searching,
+    Notified,
     Accepted,
     EnRoute,
     Arrived,

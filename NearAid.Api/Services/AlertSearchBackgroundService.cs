@@ -47,12 +47,16 @@ public class AlertSearchBackgroundService : BackgroundService
     {
         using var scope = _scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var matching = scope.ServiceProvider.GetService<MedicMatchingService>();
+        var lifecycle = scope.ServiceProvider.GetService<AlertLifecycleService>();
 
         var cutoff = DateTime.UtcNow - stepInterval;
         var maxStep = MedicMatchingService.SearchRadiusStepsMeters.Length;
 
         var dueAlerts = await db.EmergencyAlerts
-            .Where(a => a.Status == AlertStatus.Searching && a.SearchStep < maxStep && a.LastExpandedAt <= cutoff)
+            .Where(a => (a.Status == AlertStatus.Searching || a.Status == AlertStatus.Notified)
+                && a.SearchStep < maxStep
+                && a.LastExpandedAt <= cutoff)
             .ToListAsync(ct);
 
         if (dueAlerts.Count == 0)
@@ -67,6 +71,17 @@ public class AlertSearchBackgroundService : BackgroundService
         }
 
         await db.SaveChangesAsync(ct);
+
+        if (matching is not null && lifecycle is not null)
+        {
+            foreach (var alert in dueAlerts.Where(a => a.Location is not null))
+            {
+                var matches = await matching.FindNearbyMedicsAsync(
+                    alert.Location!.Y, alert.Location.X, alert.CurrentRadiusMeters, now, ct);
+                await lifecycle.DispatchNewMatchesAsync(alert, matches, ct);
+            }
+        }
+
         return dueAlerts.Count;
     }
 }

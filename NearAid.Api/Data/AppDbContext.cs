@@ -16,6 +16,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<DeviceToken>    DeviceTokens    => Set<DeviceToken>();
     public DbSet<AdminAuditLog>  AdminAuditLogs  => Set<AdminAuditLog>();
     public DbSet<EmergencyAlert> EmergencyAlerts => Set<EmergencyAlert>();
+    public DbSet<AlertRecipient> AlertRecipients => Set<AlertRecipient>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -56,6 +57,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             e.Property(x => x.Status).HasConversion<string>();
             e.HasOne(x => x.Requester).WithMany().HasForeignKey(x => x.RequesterId);
             e.HasOne(x => x.AcceptedMedic).WithMany().HasForeignKey(x => x.AcceptedMedicId);
+        });
+
+        b.Entity<AlertRecipient>(e =>
+        {
+            e.Property(x => x.Response).HasConversion<string>();
+            e.HasIndex(x => new { x.AlertId, x.MedicUserId }).IsUnique();
+            e.HasOne(x => x.Alert).WithMany().HasForeignKey(x => x.AlertId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.MedicUser).WithMany().HasForeignKey(x => x.MedicUserId);
         });
     }
 }

@@ -75,6 +75,60 @@ public class AlertsController : ControllerBase
         return Ok(response);
     }
 
+    [HttpGet("incoming")]
+    [Authorize(Roles = AppRoles.Medic)]
+    public async Task<ActionResult<List<IncomingAlertDto>>> GetIncoming(CancellationToken ct)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var items = await _lifecycle.GetIncomingAlertsForMedicAsync(userId, ct);
+        return Ok(items);
+    }
+
+    [HttpPost("{id:int}/decline")]
+    [Authorize(Roles = AppRoles.Medic)]
+    public async Task<IActionResult> Decline(int id, CancellationToken ct)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var (found, _) = await _lifecycle.DeclineAlertAsync(id, userId, ct);
+        return !found ? NotFound() : Ok(new { alertId = id, status = "Declined" });
+    }
+
+    [HttpPost("{id:int}/en-route")]
+    [Authorize(Roles = AppRoles.Medic)]
+    public async Task<ActionResult<AlertResponse>> MarkEnRoute(int id, CancellationToken ct)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var (found, allowed, error, response) = await _lifecycle.UpdateProgressStatusAsync(id, userId, AlertStatus.EnRoute, ct);
+        if (!found) return NotFound();
+        if (!allowed) return Forbid();
+        if (error is not null) return BadRequest(new { message = error });
+        return Ok(response);
+    }
+
+    [HttpPost("{id:int}/arrived")]
+    [Authorize(Roles = AppRoles.Medic)]
+    public async Task<ActionResult<AlertResponse>> MarkArrived(int id, CancellationToken ct)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var (found, allowed, error, response) = await _lifecycle.UpdateProgressStatusAsync(id, userId, AlertStatus.Arrived, ct);
+        if (!found) return NotFound();
+        if (!allowed) return Forbid();
+        if (error is not null) return BadRequest(new { message = error });
+        return Ok(response);
+    }
+
     [HttpPost("{id:int}/complete")]
     public async Task<ActionResult<AlertResponse>> Complete(int id, CancellationToken ct)
     {

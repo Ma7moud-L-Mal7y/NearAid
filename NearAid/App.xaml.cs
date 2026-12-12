@@ -58,9 +58,15 @@ public partial class App : Application
 				}
 			};
 			CrossFirebaseCloudMessaging.Current.NotificationReceived += (_, e) =>
+			{
 				LogFcm($"NotificationReceived: {e.Notification.Title} - {e.Notification.Body}");
+				HandleAlertFcmData(e.Notification.Data);
+			};
 			CrossFirebaseCloudMessaging.Current.NotificationTapped += (_, e) =>
+			{
 				LogFcm($"NotificationTapped: {e.Notification.Title}");
+				HandleAlertFcmData(e.Notification.Data);
+			};
 
 			await CrossFirebaseCloudMessaging.Current.CheckIfValidAsync();
 			var token = await CrossFirebaseCloudMessaging.Current.GetTokenAsync();
@@ -79,6 +85,27 @@ public partial class App : Application
 	}
 
 #if ANDROID
+	private static void HandleAlertFcmData(IDictionary<string, string>? data)
+	{
+		if (data is null || !data.TryGetValue("type", out var type))
+			return;
+
+		var context = global::Android.App.Application.Context;
+		if (!data.TryGetValue("alertId", out var idStr) || !int.TryParse(idStr, out var alertId) || alertId <= 0)
+			return;
+
+		if (string.Equals(type, "emergency_alert", StringComparison.OrdinalIgnoreCase))
+		{
+			var emergencyType = data.TryGetValue("emergencyType", out var et) && !string.IsNullOrWhiteSpace(et) ? et : "Emergency";
+			var distance = data.TryGetValue("distanceMeters", out var dStr) && double.TryParse(dStr, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : 250;
+			NearAid.Platforms.Android.AlertNotificationHelper.ShowIncomingAlert(context, alertId, emergencyType, distance);
+		}
+		else if (string.Equals(type, "alert_released", StringComparison.OrdinalIgnoreCase))
+		{
+			NearAid.Platforms.Android.AlertNotificationHelper.Cancel(context, alertId);
+		}
+	}
+
 	private static void LogFcm(string message)
 	{
 		System.Diagnostics.Debug.WriteLine($"[NearAid.FCM] {message}");

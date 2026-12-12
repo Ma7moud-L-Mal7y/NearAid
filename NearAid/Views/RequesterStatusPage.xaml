@@ -31,9 +31,9 @@
 
                     <Label Text="{Binding StatusIcon}" FontSize="72" HorizontalTextAlignment="Center" AutomationProperties.IsInAccessibleTree="False" />
 
-                    <Label Text="{Binding StatusText}" FontSize="34" FontAttributes="Bold" TextColor="{StaticResource CoralText}" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
+                    <Label Text="{Binding StatusText}" FontSize="34" FontAttributes="Bold" TextColor="{StaticResource CoralText}" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" SemanticProperties.Description="{Binding StatusText, StringFormat='Live alert status: {0}'}" />
 
-                    <Label Text="{Binding StatusDetail}" FontSize="18" TextColor="#3A0A16" HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding StatusDetail}" FontSize="18" TextColor="#3A0A16" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding StatusDetail}" />
 
                     <Border BackgroundColor="#E8E4DC" StrokeThickness="0" StrokeShape="RoundRectangle 24" HeightRequest="200" Padding="16">
                         <VerticalStackLayout VerticalOptions="Center" Spacing="8">

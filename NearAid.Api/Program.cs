@@ -116,9 +116,10 @@ builder.Services.AddScoped<MedicMatchingService>();
 builder.Services.AddScoped<AlertLifecycleService>();
 builder.Services.AddHostedService<AlertSearchBackgroundService>();
 
-// Student C – M2: FCM push notifications and verification notifier
+// Student C – M2/M3: FCM push notifications, verification notifier, and real-time alert notifier
 builder.Services.AddScoped<FcmNotificationService>();
 builder.Services.AddScoped<VerificationNotifier>();
+builder.Services.AddScoped<AlertNotifier>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddOpenApi();
@@ -138,7 +139,10 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

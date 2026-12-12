@@ -9,22 +9,17 @@ public static class ApiConfig
 {
     // Set to true when testing on a physical Android device on the same network as the API host.
     // Set to false when testing on the Android emulator (10.0.2.2 maps to host localhost).
-    public const bool UsePhysicalDevice = false;
+    public const bool UsePhysicalDevice = true;
 
     // LAN IP of the machine running NearAid.Api (used only when UsePhysicalDevice is true).
-    public const string PhysicalDeviceHost = "192.168.1.100";
+    public const string PhysicalDeviceHost = "192.168.1.6";
 
     // Match launchSettings.json http profile.
     public const int HttpPort = 5187;
     public const int HttpsPort = 7188;
 
     // Milestone 3: single switch for alert flow. True = in-app mock (no backend needed).
-    public static bool UseMockAlerts { get; set; } =
-#if DEBUG
-        true;
-#else
-        false;
-#endif
+    public static bool UseMockAlerts { get; set; } = false;
 
     // Emergency number shown in requester flow (configurable by country; default Egypt).
     public static string EmergencyNumber { get; set; } = "123";

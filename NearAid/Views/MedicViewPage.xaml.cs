@@ -15,5 +15,6 @@ public partial class MedicViewPage : ContentPage
     {
         base.OnAppearing();
         _vm.StartTimer(Dispatcher);
+        _ = _vm.LoadIncomingAlertsAsync();
     }
 }

@@ -26,7 +26,7 @@ public class FcmNotificationService
     /// <summary>
     /// Send a push notification to all registered devices of a given user.
     /// </summary>
-    public async Task SendToUserAsync(string userId, string title, string body, Dictionary<string, string>? data = null)
+    public async Task SendToUserAsync(string userId, string title, string body, Dictionary<string, string>? data = null, bool highPriority = false)
     {
         var tokens = await _db.DeviceTokens
             .Where(t => t.UserId == userId)
@@ -41,7 +41,7 @@ public class FcmNotificationService
 
         foreach (var token in tokens)
         {
-            await SendToTokenAsync(token, title, body, data);
+            await SendToTokenAsync(token, title, body, data, highPriority);
         }
     }
 
@@ -49,7 +49,7 @@ public class FcmNotificationService
     /// Send a push notification to a specific FCM token.
     /// In development, logs the payload instead of calling the real FCM API.
     /// </summary>
-    private async Task SendToTokenAsync(string fcmToken, string title, string body, Dictionary<string, string>? data = null)
+    private async Task SendToTokenAsync(string fcmToken, string title, string body, Dictionary<string, string>? data = null, bool highPriority = false)
     {
         var serverKey = _config["Firebase:ServerKey"];
 
@@ -57,7 +57,8 @@ public class FcmNotificationService
         {
             // Development mode: log instead of sending
             _logger.LogInformation(
-                "[FCM-DEV] Would send push to token={Token}: title=\"{Title}\", body=\"{Body}\", data={@Data}",
+                "[FCM-DEV] Would send {Priority} push to token={Token}: title=\"{Title}\", body=\"{Body}\", data={@Data}",
+                highPriority ? "high-priority" : "normal",
                 fcmToken[..Math.Min(12, fcmToken.Length)] + "...", title, body, data);
             return;
         }
@@ -68,7 +69,8 @@ public class FcmNotificationService
         var payload = new
         {
             to = fcmToken,
-            notification = new { title, body },
+            priority = highPriority ? "high" : "normal",
+            notification = string.IsNullOrEmpty(title) && string.IsNullOrEmpty(body) ? null : new { title, body },
             data = data ?? new Dictionary<string, string>()
         };
 

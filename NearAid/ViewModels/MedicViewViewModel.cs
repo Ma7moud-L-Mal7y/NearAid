@@ -12,14 +12,21 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
     private readonly ISessionService _session;
     private readonly IAlertService _alerts;
     private readonly IDialogService _dialogs;
+    private readonly IAlertTimingService? _timing;
     private IDispatcherTimer? _timer;
 
-    public MedicViewViewModel(INavigationService navigation, ISessionService session, IAlertService alerts, IDialogService dialogs)
+    public MedicViewViewModel(
+        INavigationService navigation,
+        ISessionService session,
+        IAlertService alerts,
+        IDialogService dialogs,
+        IAlertTimingService? timing = null)
     {
         _navigation = navigation;
         _session = session;
         _alerts = alerts;
         _dialogs = dialogs;
+        _timing = timing;
         _alerts.IncomingAlert += OnIncomingAlert;
         _alerts.AlertChanged += OnAlertChanged;
     }
@@ -36,6 +43,9 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
 #else
         false;
 #endif
+
+    public bool IsMockMode => IsDebugBuild && ApiConfig.UseMockAlerts;
+    public bool IsRealMode => !ApiConfig.UseMockAlerts;
 
     [ObservableProperty] private bool _hasAlert;
     [ObservableProperty] private int _alertId;
@@ -72,6 +82,7 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
             ActionMessage = string.Empty;
             HasAlert = true;
             UpdateElapsed();
+            _timing?.Record(incoming.AlertId, "Medic", "incoming_alert_displayed", incoming.EmergencyType);
         });
     }
 
@@ -112,7 +123,9 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
         IsBusy = true;
         try
         {
+            _timing?.Record(AlertId, "Medic", "accept_tap");
             var result = await _alerts.AcceptAlertAsync(AlertId);
+            _timing?.Record(AlertId, "Medic", "accept_response", result.Success ? "ok" : result.Message);
             if (!result.Success)
             {
                 ActionMessage = result.Message ?? AppResources.Medic_AlertNoLongerActive;
@@ -133,11 +146,40 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
         IsBusy = true;
         try
         {
+            _timing?.Record(AlertId, "Medic", "decline_tap");
             var result = await _alerts.DeclineAlertAsync(AlertId);
+            _timing?.Record(AlertId, "Medic", "decline_response", result.Success ? "ok" : result.Message);
             HasAlert = false;
             ActionMessage = result.Success ? AppResources.Medic_AlertDeclined : (result.Message ?? AppResources.Medic_AlertNoLongerActive);
         }
         finally { IsBusy = false; }
+    }
+
+    [RelayCommand]
+    public async Task LoadIncomingAlertsAsync()
+    {
+        if (_alerts is not RealAlertService realAlerts || !_session.IsSignedIn)
+            return;
+
+        try
+        {
+            var incoming = await realAlerts.GetIncomingAlertsAsync();
+            var first = incoming.FirstOrDefault();
+            if (first is not null)
+            {
+                OnIncomingAlert(new IncomingAlertEvent
+                {
+                    AlertId = first.AlertId,
+                    EmergencyType = string.IsNullOrWhiteSpace(first.Notes) ? "Other" : first.Notes!,
+                    DistanceMeters = first.DistanceMeters,
+                    CreatedAt = first.CreatedAt
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[MedicView] LoadIncomingAlertsAsync failed: {ex.Message}");
+        }
     }
 
     [RelayCommand]

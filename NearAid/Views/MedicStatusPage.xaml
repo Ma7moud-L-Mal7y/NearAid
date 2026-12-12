@@ -31,9 +31,9 @@
 
                     <Border BackgroundColor="{StaticResource CardGray}" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="16,12">
                         <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding StatusText}" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Crimson}" HorizontalTextAlignment="Center" />
-                            <Label Text="{Binding DistanceText}" FontSize="18" TextColor="#3A0A16" HorizontalTextAlignment="Center" />
-                            <Label Text="{Binding ActionMessage}" IsVisible="{Binding HasActionMessage}" FontSize="16" TextColor="{StaticResource Crimson}" HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding StatusText}" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Crimson}" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding StatusText, StringFormat='Current status: {0}'}" />
+                            <Label Text="{Binding DistanceText}" FontSize="18" TextColor="#3A0A16" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding DistanceText}" />
+                            <Label Text="{Binding ActionMessage}" IsVisible="{Binding HasActionMessage}" FontSize="16" TextColor="{StaticResource Crimson}" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding ActionMessage}" />
                         </VerticalStackLayout>
                     </Border>
 

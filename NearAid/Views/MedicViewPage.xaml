@@ -32,15 +32,16 @@
             </Grid>
 
             <Grid Grid.Row="1">
-                <Border BackgroundColor="#E8E4DC" StrokeThickness="0" StrokeShape="RoundRectangle 24" AutomationProperties.IsInAccessibleTree="False">
+                <Border BackgroundColor="#E8E4DC" StrokeThickness="0" StrokeShape="RoundRectangle 24">
                     <VerticalStackLayout VerticalOptions="Center" Spacing="12" Padding="20">
                         <Label Text="{x:Static res:AppResources.Medic_MapPlaceholder}" TextColor="{StaticResource Crimson}" FontSize="18" HorizontalOptions="Center" />
-                        <Label Text="{Binding ActionMessage}" IsVisible="{Binding HasActionMessage}" TextColor="{StaticResource Crimson}" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" />
-                        <VerticalStackLayout Spacing="8" IsVisible="{Binding IsDebugBuild}">
+                        <Label Text="{Binding ActionMessage}" IsVisible="{Binding HasActionMessage}" TextColor="{StaticResource Crimson}" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding ActionMessage}" />
+                        <VerticalStackLayout Spacing="8" IsVisible="{Binding IsMockMode}">
                             <Button Text="{x:Static res:AppResources.Medic_SimulateAlert}" Command="{Binding SimulateIncomingAlertCommand}" BackgroundColor="#F2EFEF" TextColor="{StaticResource Crimson}" MinimumHeightRequest="48" />
                             <Button Text="{x:Static res:AppResources.Medic_SimulateTaken}" Command="{Binding SimulateTakenAlertCommand}" BackgroundColor="#F2EFEF" TextColor="{StaticResource Crimson}" MinimumHeightRequest="48" />
                             <Button Text="{x:Static res:AppResources.Medic_SimulateCancelled}" Command="{Binding SimulateCancelledAlertCommand}" BackgroundColor="#F2EFEF" TextColor="{StaticResource Crimson}" MinimumHeightRequest="48" />
                         </VerticalStackLayout>
+                        <Button Text="Check for incoming alerts" IsVisible="{Binding IsRealMode}" Command="{Binding LoadIncomingAlertsCommand}" BackgroundColor="#F2EFEF" TextColor="{StaticResource Crimson}" MinimumHeightRequest="48" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -49,10 +50,10 @@
                         <Label Text="{x:Static res:AppResources.Medic_AlertIncoming}" FontSize="28" FontAttributes="Bold" TextColor="{StaticResource CoralText}" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level2" />
 
                         <VerticalStackLayout Grid.Row="1" Spacing="6" HorizontalOptions="Center">
-                            <Label Text="{Binding AlertTypeIcon}" FontSize="56" HorizontalTextAlignment="Center" />
-                            <Label Text="{Binding AlertTypeLabel}" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource Crimson}" HorizontalTextAlignment="Center" />
-                            <Label Text="{Binding AlertDistance}" FontSize="24" FontAttributes="Bold" TextColor="#1A1A1A" HorizontalTextAlignment="Center" />
-                            <Label Text="{Binding AlertElapsed}" FontSize="20" TextColor="#333333" HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding AlertTypeIcon}" FontSize="56" HorizontalTextAlignment="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Text="{Binding AlertTypeLabel}" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource Crimson}" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding AlertTypeLabel}" />
+                            <Label Text="{Binding AlertDistance}" FontSize="24" FontAttributes="Bold" TextColor="#1A1A1A" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding AlertDistance, StringFormat='Distance {0}'}" />
+                            <Label Text="{Binding AlertElapsed}" FontSize="20" TextColor="#333333" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding AlertElapsed, StringFormat='Alert elapsed time {0}'}" />
                         </VerticalStackLayout>
 
                         <Grid Grid.Row="3" RowDefinitions="Auto,Auto" RowSpacing="12">
