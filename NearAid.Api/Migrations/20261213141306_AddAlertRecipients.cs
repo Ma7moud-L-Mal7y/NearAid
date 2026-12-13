@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -23,7 +23,7 @@ namespace NearAid.Api.Migrations
                     SearchStep = table.Column<int>(type: "integer", nullable: false),
                     DistanceMeters = table.Column<double>(type: "double precision", nullable: false),
                     NotifiedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Response = table.Column<string>(type: "text", nullable: false),
+                    Response = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
                     RespondedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
@@ -50,9 +50,9 @@ namespace NearAid.Api.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_AlertRecipients_MedicUserId",
+                name: "IX_AlertRecipients_MedicUserId_Response",
                 table: "AlertRecipients",
-                column: "MedicUserId");
+                columns: new[] { "MedicUserId", "Response" });
         }
 
         /// <inheritdoc />
