@@ -47,6 +47,9 @@ public partial class MedicStatusViewModel : ObservableObject
     [ObservableProperty] private string _distanceText;
     [ObservableProperty] private bool _isEnRoute;
     [ObservableProperty] private bool _hasArrived;
+    public bool CanMarkEnRoute => !IsEnRoute && !HasArrived;
+    partial void OnIsEnRouteChanged(bool value) => OnPropertyChanged(nameof(CanMarkEnRoute));
+    partial void OnHasArrivedChanged(bool value) => OnPropertyChanged(nameof(CanMarkEnRoute));
     [ObservableProperty] private string _actionMessage = string.Empty;
     [ObservableProperty] private double? _mapLat;
     [ObservableProperty] private double? _mapLon;

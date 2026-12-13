@@ -39,10 +39,10 @@
             </ScrollView>
 
             <VerticalStackLayout Grid.Row="2" Spacing="12">
-                <Button Text="{x:Static res:AppResources.MedicStatus_EnRoute}" BackgroundColor="{StaticResource Crimson}" TextColor="White" FontSize="20" FontAttributes="Bold" CornerRadius="16" MinimumHeightRequest="56" IsVisible="{Binding IsEnRoute, Converter={StaticResource InvertBool}}" Command="{Binding MarkEnRouteCommand}" />
+                <Button Text="{x:Static res:AppResources.MedicStatus_EnRoute}" BackgroundColor="{StaticResource Crimson}" TextColor="White" FontSize="20" FontAttributes="Bold" CornerRadius="16" MinimumHeightRequest="56" IsVisible="{Binding CanMarkEnRoute}" Command="{Binding MarkEnRouteCommand}" />
                 <Button Text="{x:Static res:AppResources.MedicStatus_Arrived}" BackgroundColor="{StaticResource Crimson}" TextColor="White" FontSize="20" FontAttributes="Bold" CornerRadius="16" MinimumHeightRequest="56" IsVisible="{Binding IsEnRoute}" Command="{Binding MarkArrivedCommand}" />
                 <Button Text="{x:Static res:AppResources.MedicStatus_Close}" BackgroundColor="{StaticResource CardGray}" TextColor="{StaticResource Crimson}" FontSize="20" FontAttributes="Bold" CornerRadius="16" MinimumHeightRequest="56" IsVisible="{Binding HasArrived}" Command="{Binding CloseAlertCommand}" />
-                <Button Text="{x:Static res:AppResources.MedicStatus_CancelNoPenalty}" BackgroundColor="Transparent" TextColor="{StaticResource Crimson}" FontSize="16" FontAttributes="Bold" MinimumHeightRequest="48" Command="{Binding CancelWithoutPenaltyCommand}" />
+                <Button Text="{x:Static res:AppResources.MedicStatus_CancelNoPenalty}" BackgroundColor="Transparent" TextColor="{StaticResource Crimson}" FontSize="16" FontAttributes="Bold" MinimumHeightRequest="48" IsVisible="{Binding HasArrived, Converter={StaticResource InvertBool}}" Command="{Binding CancelWithoutPenaltyCommand}" />
             </VerticalStackLayout>
         </Grid>
     </Border>
