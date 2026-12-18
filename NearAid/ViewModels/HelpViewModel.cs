@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NearAid.Resources.Strings;
 using NearAid.Services;
+using NearAid.Shared.Constants;
 using NearAid.Shared.Services;
 
 namespace NearAid.ViewModels;
@@ -16,9 +18,13 @@ public partial class HelpViewModel : ObservableObject
         _session = session;
     }
 
-    // Which side of the Bystander/Medic switch is selected on this page.
     public bool IsBystanderMode => true;
     public bool IsMedicMode => false;
+    public bool IsSignedIn => _session?.IsSignedIn == true;
+    public bool ShowModeSwitch => false;
+    public string AccountBadgeText => AppResources.Account_BystanderBadge;
+    public string LanguageToggleLabel => LocalizationService.ToggleButtonLabel;
+
     public string Initial => _session is not null && _session.IsSignedIn && !string.IsNullOrEmpty(_session.UserName)
         ? _session.UserName[..1].ToUpperInvariant()
         : "?";
@@ -26,9 +32,29 @@ public partial class HelpViewModel : ObservableObject
     public async Task RefreshSessionAsync()
     {
         if (_session is not null)
+        {
             await _session.LoadSessionAsync();
+            if (!_session.IsSignedIn)
+            {
+                await _navigation.GoToAsync($"//{Routes.SignIn}");
+                return;
+            }
+            if (_session.Role == AppRoles.Medic)
+            {
+                await _navigation.GoToAsync($"//{Routes.MedicView}");
+                return;
+            }
+        }
+
         OnPropertyChanged(nameof(Initial));
+        OnPropertyChanged(nameof(IsSignedIn));
+        OnPropertyChanged(nameof(ShowModeSwitch));
+        OnPropertyChanged(nameof(AccountBadgeText));
+        OnPropertyChanged(nameof(LanguageToggleLabel));
     }
+
+    [RelayCommand]
+    private Task ToggleLanguage() => LocalizationService.ToggleLanguageAsync();
 
     [ObservableProperty]
     private bool _canRequest = true;

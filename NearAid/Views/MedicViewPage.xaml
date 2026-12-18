@@ -26,9 +26,23 @@
 
     <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 40,40,0,0" Margin="0,24,0,0">
         <Grid RowDefinitions="Auto,*,Auto" Padding="20,24,20,24" RowSpacing="16">
-            <Grid Grid.Row="0" ColumnDefinitions="*,56" ColumnSpacing="12">
-                <Label Text="{x:Static res:AppResources.Medic_Title}" FontSize="28" FontAttributes="Bold" TextColor="{StaticResource CoralText}" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
-                <Button Grid.Column="1" Text="{Binding Initial}" WidthRequest="56" HeightRequest="56" CornerRadius="28" Padding="0" FontSize="26" TextColor="White" BackgroundColor="{StaticResource AvatarPink}" Command="{Binding OpenProfileCommand}" SemanticProperties.Description="{x:Static res:AppResources.Medic_ProfileDescription}" />
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,56" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                    <Border IsVisible="{Binding IsSignedIn}"
+                            BackgroundColor="#FDECEC"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="10,4"
+                            HorizontalOptions="Start">
+                        <Label Text="{Binding AccountBadgeText}"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Crimson}" />
+                    </Border>
+                    <Label Text="{x:Static res:AppResources.Medic_Title}" FontSize="26" FontAttributes="Bold" TextColor="{StaticResource CoralText}" SemanticProperties.HeadingLevel="Level1" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="{Binding LanguageToggleLabel}" Command="{Binding ToggleLanguageCommand}" BackgroundColor="#FDECEC" TextColor="{StaticResource Crimson}" FontSize="15" FontAttributes="Bold" HeightRequest="44" CornerRadius="22" Padding="14,0" VerticalOptions="Center" />
+                <Button Grid.Column="2" Text="{Binding Initial}" WidthRequest="56" HeightRequest="56" CornerRadius="28" Padding="0" FontSize="26" TextColor="White" BackgroundColor="{StaticResource AvatarPink}" Command="{Binding OpenProfileCommand}" SemanticProperties.Description="{x:Static res:AppResources.Medic_ProfileDescription}" />
             </Grid>
 
             <Grid Grid.Row="1">
@@ -41,7 +55,7 @@
                             <Button Text="{x:Static res:AppResources.Medic_SimulateTaken}" Command="{Binding SimulateTakenAlertCommand}" BackgroundColor="#F2EFEF" TextColor="{StaticResource Crimson}" MinimumHeightRequest="48" />
                             <Button Text="{x:Static res:AppResources.Medic_SimulateCancelled}" Command="{Binding SimulateCancelledAlertCommand}" BackgroundColor="#F2EFEF" TextColor="{StaticResource Crimson}" MinimumHeightRequest="48" />
                         </VerticalStackLayout>
-                        <Button Text="Check for incoming alerts" IsVisible="{Binding IsRealMode}" Command="{Binding LoadIncomingAlertsCommand}" BackgroundColor="#F2EFEF" TextColor="{StaticResource Crimson}" MinimumHeightRequest="48" />
+                        <Button Text="{x:Static res:AppResources.Medic_CheckAlerts}" IsVisible="{Binding IsRealMode}" Command="{Binding LoadIncomingAlertsCommand}" BackgroundColor="#F2EFEF" TextColor="{StaticResource Crimson}" MinimumHeightRequest="48" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -64,7 +78,7 @@
                 </Border>
             </Grid>
 
-            <Border Grid.Row="2" BackgroundColor="{StaticResource Crimson}" StrokeThickness="0" StrokeShape="RoundRectangle 28" HeightRequest="56">
+            <Border Grid.Row="2" IsVisible="{Binding ShowModeSwitch}" BackgroundColor="{StaticResource Crimson}" StrokeThickness="0" StrokeShape="RoundRectangle 28" HeightRequest="56">
                 <Grid ColumnDefinitions="*,2,*">
                     <Button Grid.Column="0" Text="{x:Static res:AppResources.Help_Bystander}" Style="{StaticResource ModeButton}" Command="{Binding ShowBystanderCommand}" />
                     <BoxView Grid.Column="1" Color="White" WidthRequest="2" />

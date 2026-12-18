@@ -14,7 +14,12 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new AppShell());
+		LocalizationService.ApplySavedLanguage();
+		var shell = new AppShell
+		{
+			FlowDirection = LocalizationService.CurrentFlowDirection
+		};
+		return new Window(shell);
 	}
 
 	protected override async void OnStart()
@@ -29,6 +34,16 @@ public partial class App : Application
 		if (session is not null)
 		{
 			await session.LoadSessionAsync();
+
+			if (Shell.Current is not null)
+			{
+				if (!session.IsSignedIn)
+					await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync($"//{Routes.SignIn}"));
+				else if (session.Role == NearAid.Shared.Constants.AppRoles.Medic)
+					await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync($"//{Routes.MedicView}"));
+				else
+					await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync($"//{Routes.Help}"));
+			}
 
 			if (session.IsSignedIn && !string.IsNullOrWhiteSpace(session.Token) && signalR is not null)
 			{

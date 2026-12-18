@@ -35,12 +35,23 @@ public partial class ProfileViewModel : ObservableObject
     }
 
     public string Initial => string.IsNullOrWhiteSpace(_session.UserName) ? "?" : _session.UserName[..1].ToUpperInvariant();
+    public bool IsMedic => _session.IsSignedIn && _session.Role == NearAid.Shared.Constants.AppRoles.Medic;
+    public string HeaderTitle => IsMedic ? AppResources.Medic_Title : AppResources.Account_BystanderBadge;
+    public string AccountBadgeText => IsMedic ? AppResources.Account_MedicBadge : AppResources.Account_BystanderBadge;
+    public string LanguageToggleLabel => LocalizationService.ToggleButtonLabel;
 
     public async Task RefreshSessionAsync()
     {
         await _session.LoadSessionAsync();
         OnPropertyChanged(nameof(Initial));
+        OnPropertyChanged(nameof(IsMedic));
+        OnPropertyChanged(nameof(HeaderTitle));
+        OnPropertyChanged(nameof(AccountBadgeText));
+        OnPropertyChanged(nameof(LanguageToggleLabel));
     }
+
+    [RelayCommand]
+    private Task ToggleLanguage() => LocalizationService.ToggleLanguageAsync();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAvailableUntil))]
@@ -175,6 +186,6 @@ public partial class ProfileViewModel : ObservableObject
     private async Task SignOut()
     {
         await _auth.SignOutAsync();
-        await _navigation.GoToAsync($"//{Routes.Help}");
+        await _navigation.GoToAsync($"//{Routes.SignIn}");
     }
 }

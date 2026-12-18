@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:NearAid.Resources.Strings"
              xmlns:vm="clr-namespace:NearAid.ViewModels"
              x:Class="NearAid.Views.AvailabilitySchedulePage"
              x:DataType="vm:AvailabilityScheduleViewModel"
@@ -16,7 +17,7 @@
     <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 40,40,0,0" Margin="0,24,0,0">
         <Grid RowDefinitions="Auto,*,Auto" Padding="24" RowSpacing="16">
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                <Label Text="Availability &amp; Accessibility" FontSize="26" FontAttributes="Bold" TextColor="{StaticResource CoralText}" VerticalOptions="Center" />
+                <Label Text="{x:Static res:AppResources.Schedule_Title}" FontSize="26" FontAttributes="Bold" TextColor="{StaticResource CoralText}" VerticalOptions="Center" />
                 <Button Grid.Column="1" Text="‹" WidthRequest="48" HeightRequest="48" CornerRadius="24" Padding="0" FontSize="28" TextColor="White" BackgroundColor="{StaticResource CoralText}" Command="{Binding GoBackCommand}" />
             </Grid>
 
@@ -25,18 +26,18 @@
                     <Border BackgroundColor="{StaticResource CardGray}" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16">
                         <VerticalStackLayout Spacing="12">
                             <Grid ColumnDefinitions="*,Auto">
-                                <Label Text="Quiet Hours (Always Unavailable)" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Crimson}" VerticalOptions="Center" />
+                                <Label Text="{x:Static res:AppResources.Schedule_QuietHours}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Crimson}" VerticalOptions="Center" />
                                 <Switch Grid.Column="1" IsToggled="{Binding QuietHoursEnabled}" OnColor="{StaticResource Crimson}" ThumbColor="White" />
                             </Grid>
-                            <Label Text="During these hours you will not receive hourly check-in prompts. Hourly prompts resume automatically when the window ends." FontSize="14" TextColor="#444444" />
+                            <Label Text="{x:Static res:AppResources.Schedule_Description}" FontSize="14" TextColor="#444444" />
 
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                                 <VerticalStackLayout Grid.Column="0" Spacing="4">
-                                    <Label Text="Unavailable From" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Crimson}" />
+                                    <Label Text="{x:Static res:AppResources.Schedule_From}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Crimson}" />
                                     <TimePicker Time="{Binding UnavailableFrom}" BackgroundColor="White" TextColor="#111111" />
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Grid.Column="1" Spacing="4">
-                                    <Label Text="Until" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Crimson}" />
+                                    <Label Text="{x:Static res:AppResources.Schedule_Until}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Crimson}" />
                                     <TimePicker Time="{Binding UnavailableUntil}" BackgroundColor="White" TextColor="#111111" />
                                 </VerticalStackLayout>
                             </Grid>
@@ -45,8 +46,8 @@
 
                     <Border BackgroundColor="{StaticResource CardGray}" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16">
                         <VerticalStackLayout Spacing="6">
-                            <Label Text="Accessibility Support" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Crimson}" />
-                            <Label Text="NearAid supports Android TalkBack screen reading, 48dp+ touch targets, and system font scaling (Android Settings → Display → Font size)." FontSize="14" TextColor="#444444" />
+                            <Label Text="{x:Static res:AppResources.Schedule_AccessibilityTitle}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Crimson}" />
+                            <Label Text="{x:Static res:AppResources.Schedule_AccessibilityBody}" FontSize="14" TextColor="#444444" />
                         </VerticalStackLayout>
                     </Border>
 
@@ -54,7 +55,7 @@
                 </VerticalStackLayout>
             </ScrollView>
 
-            <Button Grid.Row="2" Text="Save Schedule" BackgroundColor="{StaticResource Crimson}" TextColor="White" FontSize="20" FontAttributes="Bold" CornerRadius="16" HeightRequest="56" Command="{Binding SaveCommand}" />
+            <Button Grid.Row="2" Text="{x:Static res:AppResources.Schedule_Save}" BackgroundColor="{StaticResource Crimson}" TextColor="White" FontSize="20" FontAttributes="Bold" CornerRadius="16" HeightRequest="56" Command="{Binding SaveCommand}" />
         </Grid>
     </Border>
 </ContentPage>

@@ -33,6 +33,11 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
 
     public bool IsBystanderMode => false;
     public bool IsMedicMode => true;
+    public bool IsSignedIn => _session.IsSignedIn;
+    public bool ShowModeSwitch => false;
+    public string AccountBadgeText => AppResources.Account_MedicBadge;
+    public string LanguageToggleLabel => LocalizationService.ToggleButtonLabel;
+
     public string Initial => _session.IsSignedIn && !string.IsNullOrEmpty(_session.UserName)
         ? _session.UserName[..1].ToUpperInvariant()
         : "?";
@@ -40,8 +45,26 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
     public async Task RefreshSessionAsync()
     {
         await _session.LoadSessionAsync();
+        if (!_session.IsSignedIn)
+        {
+            await _navigation.GoToAsync($"//{Routes.SignIn}");
+            return;
+        }
+        if (_session.Role != NearAid.Shared.Constants.AppRoles.Medic)
+        {
+            await _navigation.GoToAsync($"//{Routes.Help}");
+            return;
+        }
+
         OnPropertyChanged(nameof(Initial));
+        OnPropertyChanged(nameof(IsSignedIn));
+        OnPropertyChanged(nameof(ShowModeSwitch));
+        OnPropertyChanged(nameof(AccountBadgeText));
+        OnPropertyChanged(nameof(LanguageToggleLabel));
     }
+
+    [RelayCommand]
+    private Task ToggleLanguage() => LocalizationService.ToggleLanguageAsync();
 
     public bool IsDebugBuild =>
 #if DEBUG

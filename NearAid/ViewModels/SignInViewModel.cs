@@ -57,6 +57,11 @@ public partial class SignInViewModel : ObservableObject
         }
     }
 
+    public string LanguageToggleLabel => LocalizationService.ToggleButtonLabel;
+
     [RelayCommand]
-    private Task GoToSignUp() => _navigation.GoToAsync("..");
+    private Task ToggleLanguage() => LocalizationService.ToggleLanguageAsync();
+
+    [RelayCommand]
+    private Task GoToSignUp() => _navigation.GoToAsync(Routes.SignUp);
 }

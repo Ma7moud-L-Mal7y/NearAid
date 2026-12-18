@@ -14,8 +14,10 @@ public static class AppResources
     private static readonly ResourceManager Manager =
         new("NearAid.Resources.Strings.AppResources", typeof(AppResources).Assembly);
 
+    public static CultureInfo Culture { get; set; } = new("en");
+
     private static string Get(string key) =>
-        Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+        Manager.GetString(key, Culture) ?? key;
 
     public static string Common_Close => Get(nameof(Common_Close));
 
@@ -143,4 +145,31 @@ public static class AppResources
     public static string MedicStatus_CancelTitle => Get(nameof(MedicStatus_CancelTitle));
     public static string MedicStatus_CancelBody => Get(nameof(MedicStatus_CancelBody));
     public static string MedicStatus_CancelConfirm => Get(nameof(MedicStatus_CancelConfirm));
+
+    public static string Account_BystanderBadge => Get(nameof(Account_BystanderBadge));
+    public static string Account_MedicBadge => Get(nameof(Account_MedicBadge));
+    public static string Profile_SignOut => Get(nameof(Profile_SignOut));
+    public static string Medic_CheckAlerts => Get(nameof(Medic_CheckAlerts));
+
+    public static string Settings_Title => Get(nameof(Settings_Title));
+    public static string Settings_Language => Get(nameof(Settings_Language));
+    public static string Settings_LanguageArabic => Get(nameof(Settings_LanguageArabic));
+    public static string Settings_EmergencyNumber => Get(nameof(Settings_EmergencyNumber));
+    public static string Settings_PushNotifications => Get(nameof(Settings_PushNotifications));
+    public static string Settings_AlertSound => Get(nameof(Settings_AlertSound));
+    public static string Settings_About => Get(nameof(Settings_About));
+    public static string Settings_Save => Get(nameof(Settings_Save));
+    public static string Settings_Saved => Get(nameof(Settings_Saved));
+
+    public static string Schedule_Title => Get(nameof(Schedule_Title));
+    public static string Schedule_QuietHours => Get(nameof(Schedule_QuietHours));
+    public static string Schedule_Description => Get(nameof(Schedule_Description));
+    public static string Schedule_From => Get(nameof(Schedule_From));
+    public static string Schedule_Until => Get(nameof(Schedule_Until));
+    public static string Schedule_AccessibilityTitle => Get(nameof(Schedule_AccessibilityTitle));
+    public static string Schedule_AccessibilityBody => Get(nameof(Schedule_AccessibilityBody));
+    public static string Schedule_Save => Get(nameof(Schedule_Save));
+
+    public static string SignUp_IAmA => Get(nameof(SignUp_IAmA));
+    public static string Profile_UploadHint => Get(nameof(Profile_UploadHint));
 }

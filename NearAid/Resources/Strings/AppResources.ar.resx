@@ -130,4 +130,31 @@
   <data name="MedicStatus_CancelTitle" xml:space="preserve"><value>إلغاء الاستجابة؟</value></data>
   <data name="MedicStatus_CancelBody" xml:space="preserve"><value>يمكنك الإلغاء بدون جزاء. سيعود التنبيه للبحث إذا لزم الأمر.</value></data>
   <data name="MedicStatus_CancelConfirm" xml:space="preserve"><value>إلغاء الاستجابة</value></data>
+
+  <data name="Account_BystanderBadge" xml:space="preserve"><value>حساب مُبلّغ</value></data>
+  <data name="Account_MedicBadge" xml:space="preserve"><value>حساب مسعف</value></data>
+  <data name="Profile_SignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Medic_CheckAlerts" xml:space="preserve"><value>التحقق من التنبيهات الواردة</value></data>
+
+  <data name="Settings_Title" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Settings_LanguageArabic" xml:space="preserve"><value>الواجهة العربية (من اليمين لليسار)</value></data>
+  <data name="Settings_EmergencyNumber" xml:space="preserve"><value>رقم الطوارئ</value></data>
+  <data name="Settings_PushNotifications" xml:space="preserve"><value>الإشعارات الفورية</value></data>
+  <data name="Settings_AlertSound" xml:space="preserve"><value>صوت التنبيه والاهتزاز</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>حول NearAid</value></data>
+  <data name="Settings_Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
+  <data name="Settings_Saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
+
+  <data name="Schedule_Title" xml:space="preserve"><value>التواجد وسهولة الوصول</value></data>
+  <data name="Schedule_QuietHours" xml:space="preserve"><value>ساعات الهدوء (غير متاح دائماً)</value></data>
+  <data name="Schedule_Description" xml:space="preserve"><value>خلال هذه الساعات لن تصلك إشعارات التحقق الساعية، وستعود تلقائياً عند انتهاء الفترة.</value></data>
+  <data name="Schedule_From" xml:space="preserve"><value>غير متاح من</value></data>
+  <data name="Schedule_Until" xml:space="preserve"><value>حتى</value></data>
+  <data name="Schedule_AccessibilityTitle" xml:space="preserve"><value>دعم سهولة الوصول</value></data>
+  <data name="Schedule_AccessibilityBody" xml:space="preserve"><value>يدعم NearAid قارئ الشاشة TalkBack وأحجام لمس 48dp+ وتكبير الخط من إعدادات النظام.</value></data>
+  <data name="Schedule_Save" xml:space="preserve"><value>حفظ الجدول</value></data>
+
+  <data name="SignUp_IAmA" xml:space="preserve"><value>أنا:</value></data>
+  <data name="Profile_UploadHint" xml:space="preserve"><value>ارفع بطاقة الهوية والشهادات ليتمكن المسؤول من التحقق من حسابك.</value></data>
 </root>

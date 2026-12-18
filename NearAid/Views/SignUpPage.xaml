@@ -29,9 +29,11 @@
     <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 40,40,0,0" Margin="0,56,0,0">
         <ScrollView>
             <VerticalStackLayout Padding="28,16,28,32" Spacing="16">
-                <Button Text="✕" WidthRequest="48" HeightRequest="48" CornerRadius="24" Padding="0" FontSize="20" TextColor="White"
-                        BackgroundColor="{StaticResource CoralText}" HorizontalOptions="End" Command="{Binding CloseCommand}"
-                        SemanticProperties.Description="{x:Static res:AppResources.Common_Close}" />
+                <Button Text="{Binding LanguageToggleLabel}"
+                        WidthRequest="76" HeightRequest="44" CornerRadius="22" Padding="12,0"
+                        FontSize="16" FontAttributes="Bold" TextColor="White"
+                        BackgroundColor="{StaticResource CoralText}" HorizontalOptions="End"
+                        Command="{Binding ToggleLanguageCommand}" />
 
                 <Label Text="{x:Static res:AppResources.SignUp_Title}" FontSize="40" FontAttributes="Bold" TextColor="{StaticResource CoralText}"
                        SemanticProperties.HeadingLevel="Level1" />
@@ -43,7 +45,7 @@
                 </HorizontalStackLayout>
 
                 <Border Style="{StaticResource FieldBorder}">
-                    <Entry Style="{StaticResource FieldEntry}" Text="{Binding FullName}" Placeholder="Full name" Keyboard="Text" ReturnType="Next" />
+                    <Entry Style="{StaticResource FieldEntry}" Text="{Binding FullName}" Placeholder="{x:Static res:AppResources.Field_Name}" Keyboard="Text" ReturnType="Next" />
                 </Border>
 
                 <Border Style="{StaticResource FieldBorder}">
@@ -54,10 +56,10 @@
                     <Entry Style="{StaticResource FieldEntry}" Text="{Binding Password}" Placeholder="{x:Static res:AppResources.Field_Password}" IsPassword="True" ReturnType="Done" />
                 </Border>
 
-                <Label Text="I am a:" TextColor="{StaticResource CoralText}" FontSize="18" FontAttributes="Bold" />
+                <Label Text="{x:Static res:AppResources.SignUp_IAmA}" TextColor="{StaticResource CoralText}" FontSize="18" FontAttributes="Bold" />
                 <HorizontalStackLayout Spacing="16">
-                    <RadioButton Content="Requester" IsChecked="{Binding IsRequester}" TextColor="{StaticResource Crimson}" />
-                    <RadioButton Content="Medic" IsChecked="{Binding IsMedic}" TextColor="{StaticResource Crimson}" />
+                    <RadioButton Content="{x:Static res:AppResources.Help_Bystander}" IsChecked="{Binding IsRequester}" TextColor="{StaticResource Crimson}" />
+                    <RadioButton Content="{x:Static res:AppResources.Help_Medic}" IsChecked="{Binding IsMedic}" TextColor="{StaticResource Crimson}" />
                 </HorizontalStackLayout>
 
                 <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" TextColor="#D32F2F" FontSize="16" HorizontalTextAlignment="Center" />
