@@ -145,7 +145,6 @@ public static class AppResources
     public static string MedicStatus_CancelTitle => Get(nameof(MedicStatus_CancelTitle));
     public static string MedicStatus_CancelBody => Get(nameof(MedicStatus_CancelBody));
     public static string MedicStatus_CancelConfirm => Get(nameof(MedicStatus_CancelConfirm));
-
     public static string Account_BystanderBadge => Get(nameof(Account_BystanderBadge));
     public static string Account_MedicBadge => Get(nameof(Account_MedicBadge));
     public static string Profile_SignOut => Get(nameof(Profile_SignOut));
@@ -172,4 +171,10 @@ public static class AppResources
 
     public static string SignUp_IAmA => Get(nameof(SignUp_IAmA));
     public static string Profile_UploadHint => Get(nameof(Profile_UploadHint));
+
+    public static string MedicStatus_Navigate => Get(nameof(MedicStatus_Navigate));
+    public static string MedicStatus_Walk => Get(nameof(MedicStatus_Walk));
+    public static string MedicStatus_Drive => Get(nameof(MedicStatus_Drive));
+    public static string MedicStatus_LocationUnavailable => Get(nameof(MedicStatus_LocationUnavailable));
+    public static string MedicStatus_MapLaunchFailed => Get(nameof(MedicStatus_MapLaunchFailed));
 }

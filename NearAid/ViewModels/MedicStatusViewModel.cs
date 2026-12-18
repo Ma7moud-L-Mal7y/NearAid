@@ -53,6 +53,9 @@ public partial class MedicStatusViewModel : ObservableObject
     [ObservableProperty] private string _actionMessage = string.Empty;
     [ObservableProperty] private double? _mapLat;
     [ObservableProperty] private double? _mapLon;
+    [ObservableProperty] private bool _isWalkingMode;
+    public bool IsDrivingMode => !IsWalkingMode;
+    partial void OnIsWalkingModeChanged(bool value) => OnPropertyChanged(nameof(IsDrivingMode));
     public event Action<double, double>? MapCoordinatesUpdated;
     public bool HasActionMessage => !string.IsNullOrWhiteSpace(ActionMessage);
     partial void OnActionMessageChanged(string value) => OnPropertyChanged(nameof(HasActionMessage));
@@ -105,6 +108,39 @@ public partial class MedicStatusViewModel : ObservableObject
             case AlertStatus.FalseAlarm:
                 ActionMessage = status == AlertStatus.Cancelled ? AppResources.Medic_AlertCancelled : AppResources.Medic_AlertNoLongerActive;
                 break;
+        }
+    }
+
+    [RelayCommand]
+    private void SelectWalkMode() => IsWalkingMode = true;
+
+    [RelayCommand]
+    private void SelectDriveMode() => IsWalkingMode = false;
+
+    [RelayCommand]
+    private async Task OpenInMaps()
+    {
+        if (!MapLat.HasValue || !MapLon.HasValue)
+        {
+            ActionMessage = AppResources.MedicStatus_LocationUnavailable;
+            return;
+        }
+
+        var mode = IsWalkingMode ? NavigationMode.Walking : NavigationMode.Driving;
+        try
+        {
+            await Microsoft.Maui.ApplicationModel.Map.Default.OpenAsync(
+                MapLat.Value,
+                MapLon.Value,
+                new MapLaunchOptions
+                {
+                    Name = AppResources.MedicStatus_Title,
+                    NavigationMode = mode
+                });
+        }
+        catch
+        {
+            ActionMessage = AppResources.MedicStatus_MapLaunchFailed;
         }
     }
 

@@ -34,6 +34,29 @@
                         </VerticalStackLayout>
                     </Border>
 
+                    <VerticalStackLayout Spacing="10" IsVisible="{Binding HasArrived, Converter={StaticResource InvertBool}}">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Grid.Column="0" Text="{x:Static res:AppResources.MedicStatus_Drive}" Command="{Binding SelectDriveModeCommand}" FontSize="16" FontAttributes="Bold" CornerRadius="14" MinimumHeightRequest="48" BackgroundColor="#F2EFEF" TextColor="#3A0A16">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsDrivingMode}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Crimson}" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <Button Grid.Column="1" Text="{x:Static res:AppResources.MedicStatus_Walk}" Command="{Binding SelectWalkModeCommand}" FontSize="16" FontAttributes="Bold" CornerRadius="14" MinimumHeightRequest="48" BackgroundColor="#F2EFEF" TextColor="#3A0A16">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsWalkingMode}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Crimson}" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+
+                        <Button Text="{x:Static res:AppResources.MedicStatus_Navigate}" Command="{Binding OpenInMapsCommand}" BackgroundColor="#3A0A16" TextColor="White" FontSize="18" FontAttributes="Bold" CornerRadius="16" MinimumHeightRequest="52" />
+                    </VerticalStackLayout>
+
                     <Label Text="✓" IsVisible="{Binding HasArrived}" FontSize="64" TextColor="{StaticResource SuccessGreen}" HorizontalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
                 </VerticalStackLayout>
             </ScrollView>

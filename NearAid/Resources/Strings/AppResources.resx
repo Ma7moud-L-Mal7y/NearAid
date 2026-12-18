@@ -130,7 +130,6 @@
   <data name="MedicStatus_CancelTitle" xml:space="preserve"><value>Cancel response?</value></data>
   <data name="MedicStatus_CancelBody" xml:space="preserve"><value>You can cancel without penalty. The alert will return to searching if needed.</value></data>
   <data name="MedicStatus_CancelConfirm" xml:space="preserve"><value>Cancel response</value></data>
-
   <data name="Account_BystanderBadge" xml:space="preserve"><value>Bystander Account</value></data>
   <data name="Account_MedicBadge" xml:space="preserve"><value>Medic Account</value></data>
   <data name="Profile_SignOut" xml:space="preserve"><value>Sign out</value></data>
@@ -157,4 +156,10 @@
 
   <data name="SignUp_IAmA" xml:space="preserve"><value>I am a:</value></data>
   <data name="Profile_UploadHint" xml:space="preserve"><value>Upload your ID and certifications so an admin can verify your account.</value></data>
+
+  <data name="MedicStatus_Navigate" xml:space="preserve"><value>Open in Maps</value></data>
+  <data name="MedicStatus_Walk" xml:space="preserve"><value>Walk</value></data>
+  <data name="MedicStatus_Drive" xml:space="preserve"><value>Drive</value></data>
+  <data name="MedicStatus_LocationUnavailable" xml:space="preserve"><value>Requester location is not available yet.</value></data>
+  <data name="MedicStatus_MapLaunchFailed" xml:space="preserve"><value>Could not open the maps app.</value></data>
 </root>

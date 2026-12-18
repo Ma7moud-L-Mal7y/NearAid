@@ -35,6 +35,7 @@ public class SignalRService : ISignalRService, IAsyncDisposable
             .WithUrl(ApiConfig.AlertHubUrl, options =>
             {
                 options.AccessTokenProvider = () => Task.FromResult<string?>(jwtToken);
+                options.Headers["ngrok-skip-browser-warning"] = "true";
 #if DEBUG
                 options.HttpMessageHandlerFactory = _ =>
                     new HttpClientHandler
