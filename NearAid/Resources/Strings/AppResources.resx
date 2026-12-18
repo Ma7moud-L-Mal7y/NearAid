@@ -130,4 +130,9 @@
   <data name="MedicStatus_CancelTitle" xml:space="preserve"><value>Cancel response?</value></data>
   <data name="MedicStatus_CancelBody" xml:space="preserve"><value>You can cancel without penalty. The alert will return to searching if needed.</value></data>
   <data name="MedicStatus_CancelConfirm" xml:space="preserve"><value>Cancel response</value></data>
+  <data name="MedicStatus_Navigate" xml:space="preserve"><value>Open in Maps</value></data>
+  <data name="MedicStatus_Walk" xml:space="preserve"><value>Walk</value></data>
+  <data name="MedicStatus_Drive" xml:space="preserve"><value>Drive</value></data>
+  <data name="MedicStatus_LocationUnavailable" xml:space="preserve"><value>Requester location is not available yet.</value></data>
+  <data name="MedicStatus_MapLaunchFailed" xml:space="preserve"><value>Could not open the maps app.</value></data>
 </root>

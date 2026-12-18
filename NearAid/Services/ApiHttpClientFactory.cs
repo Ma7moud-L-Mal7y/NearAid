@@ -14,11 +14,13 @@ public static class ApiHttpClientFactory
             HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
 #endif
 
-        return new HttpClient(handler)
+        var client = new HttpClient(handler)
         {
             BaseAddress = new Uri(ApiConfig.BaseUrl),
             Timeout = TimeSpan.FromSeconds(20)
         };
+        client.DefaultRequestHeaders.TryAddWithoutValidation("ngrok-skip-browser-warning", "true");
+        return client;
     }
 
     public static void ApplyBearerToken(HttpClient client, string? token)

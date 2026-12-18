@@ -7,6 +7,12 @@ namespace NearAid.Services;
 /// </summary>
 public static class ApiConfig
 {
+    private const string ServerUrlPreferenceKey = "api_base_url";
+
+    // Optional: set this to your deployed cloud or static tunnel URL (e.g. "https://api.nearaid.com")
+    // to bake it into builds without needing any runtime configuration.
+    public const string? PublicBaseUrl = null;
+
     // Set to true when testing on a physical Android device on the same network as the API host.
     // Set to false when testing on the Android emulator (10.0.2.2 maps to host localhost).
     public const bool UsePhysicalDevice = true;
@@ -31,15 +37,76 @@ public static class ApiConfig
     public const bool UseHttps = true;
 #endif
 
-    public static string BaseUrl
+    /// <summary>
+    /// Optional runtime override (e.g. a Cloudflare/ngrok/Dev Tunnel URL) persisted in Preferences.
+    /// Set to null or empty to fall back to <see cref="PublicBaseUrl"/> or the local host.
+    /// </summary>
+    public static string? CustomBaseUrl
     {
         get
         {
+            var saved = Preferences.Default.Get(ServerUrlPreferenceKey, string.Empty);
+            return TryNormalizeBaseUrl(saved, out var normalized) && !string.IsNullOrEmpty(normalized)
+                ? normalized
+                : null;
+        }
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                Preferences.Default.Remove(ServerUrlPreferenceKey);
+                return;
+            }
+
+            if (!TryNormalizeBaseUrl(value, out var normalized) || string.IsNullOrEmpty(normalized))
+                throw new ArgumentException("Invalid server URL. Use http:// or https://.", nameof(value));
+
+            Preferences.Default.Set(ServerUrlPreferenceKey, normalized);
+        }
+    }
+
+    public static string DefaultBaseUrl
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(PublicBaseUrl) &&
+                TryNormalizeBaseUrl(PublicBaseUrl, out var publicUrl) &&
+                !string.IsNullOrEmpty(publicUrl))
+            {
+                return publicUrl;
+            }
+
             var scheme = UseHttps ? "https" : "http";
             var port = UseHttps ? HttpsPort : HttpPort;
             var host = UsePhysicalDevice ? PhysicalDeviceHost : EmulatorHost;
             return $"{scheme}://{host}:{port}";
         }
+    }
+
+    public static string BaseUrl => CustomBaseUrl ?? DefaultBaseUrl;
+
+    public static bool TryNormalizeBaseUrl(string? rawUrl, out string normalizedUrl)
+    {
+        if (string.IsNullOrWhiteSpace(rawUrl))
+        {
+            normalizedUrl = string.Empty;
+            return true;
+        }
+
+        var trimmed = rawUrl.Trim().TrimEnd('/');
+        if (!trimmed.Contains("://", StringComparison.Ordinal))
+            trimmed = $"https://{trimmed}";
+
+        if (Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) &&
+            !string.IsNullOrWhiteSpace(uri.Host))
+        {
+            normalizedUrl = trimmed;
+            return true;
+        }
+
+        normalizedUrl = string.Empty;
+        return false;
     }
 
     private static string EmulatorHost =>
