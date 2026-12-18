@@ -126,7 +126,6 @@
                             <Switch Grid.Column="1"
                                     IsToggled="{Binding IsAvailable}"
                                     OnColor="{StaticResource SuccessGreen}"
-                                    ThumbColor="White"
                                     VerticalOptions="Center"
                                     SemanticProperties.Description="{x:Static res:AppResources.Profile_Available}" />
                         </Grid>

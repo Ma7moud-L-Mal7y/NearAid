@@ -149,6 +149,7 @@ public static class AppResources
     public static string Account_MedicBadge => Get(nameof(Account_MedicBadge));
     public static string Profile_SignOut => Get(nameof(Profile_SignOut));
     public static string Medic_CheckAlerts => Get(nameof(Medic_CheckAlerts));
+    public static string Medic_NoIncomingAlerts => Get(nameof(Medic_NoIncomingAlerts));
 
     public static string Settings_Title => Get(nameof(Settings_Title));
     public static string Settings_Language => Get(nameof(Settings_Language));

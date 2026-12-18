@@ -66,6 +66,33 @@ public static class MauiProgram
 		builder.Logging.AddDebug();
 #endif
 
+#if ANDROID
+		Microsoft.Maui.Handlers.SwitchHandler.Mapper.AppendToMapping(nameof(ISwitch.ThumbColor), (handler, view) => ApplyAndroidSwitchColors(handler.PlatformView, view));
+		Microsoft.Maui.Handlers.SwitchHandler.Mapper.AppendToMapping(nameof(ISwitch.TrackColor), (handler, view) => ApplyAndroidSwitchColors(handler.PlatformView, view));
+		Microsoft.Maui.Handlers.SwitchHandler.Mapper.AppendToMapping(nameof(ISwitch.IsOn), (handler, view) => ApplyAndroidSwitchColors(handler.PlatformView, view));
+#endif
+
 		return builder.Build();
 	}
+
+#if ANDROID
+	private static void ApplyAndroidSwitchColors(AndroidX.AppCompat.Widget.SwitchCompat platformView, ISwitch view)
+	{
+		var states = new int[][]
+		{
+			[global::Android.Resource.Attribute.StateChecked],
+			[]
+		};
+
+		var onTrackColor = view.TrackColor is not null
+			? Microsoft.Maui.Platform.ColorExtensions.ToPlatform(view.TrackColor).ToArgb()
+			: global::Android.Graphics.Color.ParseColor("#15803D").ToArgb();
+		var offTrackColor = global::Android.Graphics.Color.ParseColor("#CBD5E1").ToArgb();
+		var onThumbColor = global::Android.Graphics.Color.White.ToArgb();
+		var offThumbColor = global::Android.Graphics.Color.ParseColor("#64748B").ToArgb();
+
+		platformView.TrackTintList = new global::Android.Content.Res.ColorStateList(states, [onTrackColor, offTrackColor]);
+		platformView.ThumbTintList = new global::Android.Content.Res.ColorStateList(states, [onThumbColor, offThumbColor]);
+	}
+#endif
 }

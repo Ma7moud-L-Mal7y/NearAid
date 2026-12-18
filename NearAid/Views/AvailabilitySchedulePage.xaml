@@ -48,8 +48,7 @@
                                    VerticalOptions="Center" />
                             <Switch Grid.Column="1"
                                     IsToggled="{Binding QuietHoursEnabled}"
-                                    OnColor="{StaticResource Primary}"
-                                    ThumbColor="White" />
+                                    OnColor="{StaticResource Primary}" />
                         </Grid>
 
                         <Label Text="{x:Static res:AppResources.Schedule_Description}"

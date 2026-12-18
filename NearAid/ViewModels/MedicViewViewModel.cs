@@ -220,7 +220,7 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
             }
             else
             {
-                ActionMessage = "No incoming alerts nearby right now.";
+                ActionMessage = AppResources.Medic_NoIncomingAlerts;
             }
         }
         catch (Exception ex)

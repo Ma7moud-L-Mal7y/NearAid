@@ -161,5 +161,6 @@
   <data name="MedicStatus_Walk" xml:space="preserve"><value>Walk</value></data>
   <data name="MedicStatus_Drive" xml:space="preserve"><value>Drive</value></data>
   <data name="MedicStatus_LocationUnavailable" xml:space="preserve"><value>Requester location is not available yet.</value></data>
+  <data name="Medic_NoIncomingAlerts" xml:space="preserve"><value>No incoming alerts nearby right now.</value></data>
   <data name="MedicStatus_MapLaunchFailed" xml:space="preserve"><value>Could not open the maps app.</value></data>
 </root>

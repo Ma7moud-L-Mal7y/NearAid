@@ -52,10 +52,6 @@ public partial class AuthenticationViewModel : ObservableObject
     private Task AddCertifications() => PickAndUploadDocumentAsync("Certification");
 
     [RelayCommand]
-    private Task StartSkillTest() =>
-        _dialogs.ConfirmAsync("Skill Verification", "Your uploaded credentials will be reviewed and assigned a medic level by an admin.", "OK", "Close");
-
-    [RelayCommand]
     private async Task Submit()
     {
         if (IsBusy) return;

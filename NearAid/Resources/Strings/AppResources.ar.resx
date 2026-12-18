@@ -161,5 +161,6 @@
   <data name="MedicStatus_Walk" xml:space="preserve"><value>مشي</value></data>
   <data name="MedicStatus_Drive" xml:space="preserve"><value>قيادة</value></data>
   <data name="MedicStatus_LocationUnavailable" xml:space="preserve"><value>موقع مقدم الطلب غير متاح بعد.</value></data>
+  <data name="Medic_NoIncomingAlerts" xml:space="preserve"><value>لا توجد تنبيهات واردة قريبة حالياً.</value></data>
   <data name="MedicStatus_MapLaunchFailed" xml:space="preserve"><value>تعذر فتح تطبيق الخرائط.</value></data>
 </root>
