@@ -70,6 +70,8 @@ public static class MauiProgram
 		Microsoft.Maui.Handlers.SwitchHandler.Mapper.AppendToMapping(nameof(ISwitch.ThumbColor), (handler, view) => ApplyAndroidSwitchColors(handler.PlatformView, view));
 		Microsoft.Maui.Handlers.SwitchHandler.Mapper.AppendToMapping(nameof(ISwitch.TrackColor), (handler, view) => ApplyAndroidSwitchColors(handler.PlatformView, view));
 		Microsoft.Maui.Handlers.SwitchHandler.Mapper.AppendToMapping(nameof(ISwitch.IsOn), (handler, view) => ApplyAndroidSwitchColors(handler.PlatformView, view));
+		Microsoft.Maui.Handlers.TimePickerHandler.Mapper.AppendToMapping(nameof(ITimePicker.Time), (handler, view) => ApplyAndroidTimePickerFormat(handler.PlatformView, view));
+		Microsoft.Maui.Handlers.TimePickerHandler.Mapper.AppendToMapping(nameof(ITimePicker.Format), (handler, view) => ApplyAndroidTimePickerFormat(handler.PlatformView, view));
 #endif
 
 		return builder.Build();
@@ -93,6 +95,14 @@ public static class MauiProgram
 
 		platformView.TrackTintList = new global::Android.Content.Res.ColorStateList(states, [onTrackColor, offTrackColor]);
 		platformView.ThumbTintList = new global::Android.Content.Res.ColorStateList(states, [onThumbColor, offThumbColor]);
+	}
+
+	private static void ApplyAndroidTimePickerFormat(global::Android.Widget.EditText platformView, ITimePicker view)
+	{
+		TimeSpan? time = view.Time;
+		var dt = DateTime.Today.Add(time ?? TimeSpan.Zero);
+		var format = string.IsNullOrWhiteSpace(view.Format) ? "t" : view.Format;
+		platformView.Text = dt.ToString(format, NearAid.Resources.Strings.AppResources.Culture);
 	}
 #endif
 }

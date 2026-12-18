@@ -117,13 +117,15 @@ public partial class RequesterStatusViewModel : ObservableObject
                 StatusIcon = "⏳"; StatusText = AppResources.Status_Searching; StatusDetail = AppResources.Status_SearchingDetail; break;
             case AlertStatus.Accepted:
                 IsWaiting = false; IsMedicOnWay = true; HasArrived = false;
-                StatusIcon = "✅"; StatusText = AppResources.Status_Accepted; StatusDetail = string.Format(AppResources.Status_AcceptedDetail, name); break;
+                StatusIcon = "✅"; StatusText = AppResources.Status_Accepted; StatusDetail = string.Format(AppResources.Status_AcceptedDetail, name);
+                FeedbackService.RequesterStatusUpdate(); break;
             case AlertStatus.EnRoute:
                 IsWaiting = false; IsMedicOnWay = true; HasArrived = false;
                 StatusIcon = "🚑"; StatusText = AppResources.Status_EnRoute; StatusDetail = string.Format(AppResources.Status_EnRouteDetail, name); break;
             case AlertStatus.Arrived:
                 IsWaiting = false; IsMedicOnWay = false; HasArrived = true;
-                StatusIcon = "📍"; StatusText = AppResources.Status_Arrived; StatusDetail = AppResources.Status_ArrivedDetail; break;
+                StatusIcon = "📍"; StatusText = AppResources.Status_Arrived; StatusDetail = AppResources.Status_ArrivedDetail;
+                FeedbackService.RequesterStatusUpdate(); break;
             case AlertStatus.Closed:
             case AlertStatus.Cancelled:
             case AlertStatus.FalseAlarm:

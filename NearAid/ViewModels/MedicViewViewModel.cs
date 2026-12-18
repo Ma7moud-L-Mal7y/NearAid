@@ -117,6 +117,7 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
             ActionMessage = string.Empty;
             HasAlert = true;
             UpdateElapsed();
+            FeedbackService.IncomingAlert();
             _timing?.Record(incoming.AlertId, "Medic", "incoming_alert_displayed", incoming.EmergencyType);
         });
     }
@@ -169,6 +170,7 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
             }
             ActionMessage = AppResources.Medic_AlertAccepted;
             HasAlert = false;
+            FeedbackService.MedicAction();
             await _navigation.GoToAsync($"{Routes.MedicStatus}?alertId={AlertId}");
         }
         finally { IsBusy = false; }
@@ -186,6 +188,7 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
             _timing?.Record(AlertId, "Medic", "decline_response", result.Success ? "ok" : result.Message);
             HasAlert = false;
             ActionMessage = result.Success ? AppResources.Medic_AlertDeclined : (result.Message ?? AppResources.Medic_AlertNoLongerActive);
+            if (result.Success) FeedbackService.MedicAction();
         }
         finally { IsBusy = false; }
     }

@@ -117,6 +117,7 @@ public partial class RequestHelpViewModel : ObservableObject
             ActiveAlertId = alert.AlertId;
             HasActiveAlert = true;
             StatusMessage = AppResources.Request_HelpRequested;
+            FeedbackService.RequesterSent();
             await _navigation.GoToAsync($"{Routes.RequesterStatus}?alertId={alert.AlertId}");
         }
         catch (InvalidOperationException ex)

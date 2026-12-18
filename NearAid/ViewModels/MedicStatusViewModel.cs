@@ -152,6 +152,7 @@ public partial class MedicStatusViewModel : ObservableObject
         _timing?.Record(AlertId, "Medic", "status_enroute");
         IsEnRoute = true; HasArrived = false; StatusText = AppResources.Status_EnRoute;
         ActionMessage = AppResources.MedicStatus_EnRouteConfirmed;
+        FeedbackService.MedicAction();
         if (_signalR.IsConnected) await _signalR.UpdateAlertStatusAsync(AlertId.ToString(), "EnRoute", _session.UserName);
     }
 
@@ -163,6 +164,7 @@ public partial class MedicStatusViewModel : ObservableObject
         _timing?.Record(AlertId, "Medic", "status_arrived");
         IsEnRoute = false; HasArrived = true; StatusText = AppResources.Status_Arrived;
         ActionMessage = AppResources.MedicStatus_ArrivedConfirmed;
+        FeedbackService.MedicAction();
         if (_signalR.IsConnected) await _signalR.UpdateAlertStatusAsync(AlertId.ToString(), "Arrived", _session.UserName);
     }
 
@@ -172,6 +174,7 @@ public partial class MedicStatusViewModel : ObservableObject
         if (AlertId <= 0) return;
         await _alerts.CompleteAsync(AlertId);
         _timing?.Record(AlertId, "Medic", "status_closed");
+        FeedbackService.MedicAction();
         if (_signalR.IsConnected)
         {
             await _signalR.UpdateAlertStatusAsync(AlertId.ToString(), "Closed", _session.UserName);

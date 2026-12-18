@@ -31,8 +31,9 @@ public partial class AvailabilityScheduleViewModel : ObservableObject
         Preferences.Default.Set("quiet_hours_start_minutes", (int)UnavailableFrom.TotalMinutes);
         Preferences.Default.Set("quiet_hours_end_minutes", (int)UnavailableUntil.TotalMinutes);
 
+        var culture = NearAid.Resources.Strings.AppResources.Culture;
         SavedMessage = QuietHoursEnabled
-            ? $"Saved: no hourly check-ins from {DateTime.Today.Add(UnavailableFrom):t} to {DateTime.Today.Add(UnavailableUntil):t}."
+            ? $"Saved: no hourly check-ins from {DateTime.Today.Add(UnavailableFrom).ToString("t", culture)} to {DateTime.Today.Add(UnavailableUntil).ToString("t", culture)}."
             : "Saved: quiet hours disabled.";
     }
 

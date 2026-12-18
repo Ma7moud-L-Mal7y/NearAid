@@ -63,6 +63,7 @@
                                        TextColor="{StaticResource TextPrimary}" />
                                 <Border Style="{StaticResource InputCard}" HeightRequest="50">
                                     <TimePicker Time="{Binding UnavailableFrom}"
+                                                Format="t"
                                                 BackgroundColor="Transparent"
                                                 TextColor="{StaticResource TextPrimary}" />
                                 </Border>
@@ -74,6 +75,7 @@
                                        TextColor="{StaticResource TextPrimary}" />
                                 <Border Style="{StaticResource InputCard}" HeightRequest="50">
                                     <TimePicker Time="{Binding UnavailableUntil}"
+                                                Format="t"
                                                 BackgroundColor="Transparent"
                                                 TextColor="{StaticResource TextPrimary}" />
                                 </Border>

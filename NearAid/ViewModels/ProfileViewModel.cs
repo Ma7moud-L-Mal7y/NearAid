@@ -69,7 +69,7 @@ public partial class ProfileViewModel : ObservableObject
         {
             var now = DateTime.Now;
             var endOfHour = now.Date.AddHours(now.Hour + 1);
-            return string.Format(AppResources.Profile_AvailableUntil, endOfHour.ToString("t"));
+            return string.Format(AppResources.Profile_AvailableUntil, endOfHour.ToString("t", AppResources.Culture));
         }
     }
 

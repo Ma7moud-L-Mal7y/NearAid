@@ -28,6 +28,10 @@ public static class LocalizationService
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         CultureInfo.CurrentCulture = culture;
         CultureInfo.CurrentUICulture = culture;
+#if ANDROID
+        var javaLocale = new Java.Util.Locale(code);
+        Java.Util.Locale.Default = javaLocale;
+#endif
     }
 
     public static Task ToggleLanguageAsync() =>
