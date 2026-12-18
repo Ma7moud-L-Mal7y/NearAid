@@ -11,7 +11,7 @@ public static class ApiConfig
 
     // Optional: set this to your deployed cloud or static tunnel URL (e.g. "https://api.nearaid.com")
     // to bake it into builds without needing any runtime configuration.
-    public const string? PublicBaseUrl = null;
+    public const string? PublicBaseUrl = "https://maui-pubs-bin-mens.trycloudflare.com";
 
     // Set to true when testing on a physical Android device on the same network as the API host.
     // Set to false when testing on the Android emulator (10.0.2.2 maps to host localhost).

@@ -36,7 +36,20 @@ public partial class RequestHelpViewModel : ObservableObject
     public Color InjuryTypeColor => TypeColor("Injury");
     public Color UnconsciousTypeColor => TypeColor("Unconscious");
     public Color OtherTypeColor => TypeColor("Other");
-    private Color TypeColor(string type) => SelectedType == type ? Color.FromArgb("#FFD7D7") : Color.FromArgb("#F2EFEF");
+
+    public Color BreathingTextColor => TypeTextColor("Breathing");
+    public Color InjuryTextColor => TypeTextColor("Injury");
+    public Color UnconsciousTextColor => TypeTextColor("Unconscious");
+    public Color OtherTextColor => TypeTextColor("Other");
+
+    public Color BreathingBorderColor => TypeBorderColor("Breathing");
+    public Color InjuryBorderColor => TypeBorderColor("Injury");
+    public Color UnconsciousBorderColor => TypeBorderColor("Unconscious");
+    public Color OtherBorderColor => TypeBorderColor("Other");
+
+    private Color TypeColor(string type) => SelectedType == type ? Color.FromArgb("#C81E32") : Color.FromArgb("#FFFFFF");
+    private Color TypeTextColor(string type) => SelectedType == type ? Colors.White : Color.FromArgb("#0F172A");
+    private Color TypeBorderColor(string type) => SelectedType == type ? Color.FromArgb("#9E1424") : Color.FromArgb("#CBD5E1");
 
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(CanRequest));
     partial void OnSelectedTypeChanged(string value)
@@ -45,6 +58,14 @@ public partial class RequestHelpViewModel : ObservableObject
         OnPropertyChanged(nameof(InjuryTypeColor));
         OnPropertyChanged(nameof(UnconsciousTypeColor));
         OnPropertyChanged(nameof(OtherTypeColor));
+        OnPropertyChanged(nameof(BreathingTextColor));
+        OnPropertyChanged(nameof(InjuryTextColor));
+        OnPropertyChanged(nameof(UnconsciousTextColor));
+        OnPropertyChanged(nameof(OtherTextColor));
+        OnPropertyChanged(nameof(BreathingBorderColor));
+        OnPropertyChanged(nameof(InjuryBorderColor));
+        OnPropertyChanged(nameof(UnconsciousBorderColor));
+        OnPropertyChanged(nameof(OtherBorderColor));
     }
 
     [RelayCommand]

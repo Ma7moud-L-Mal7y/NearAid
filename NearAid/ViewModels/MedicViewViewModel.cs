@@ -66,6 +66,12 @@ public partial class MedicViewViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task ToggleLanguage() => LocalizationService.ToggleLanguageAsync();
 
+    [RelayCommand]
+    private Task OpenSettings() => _navigation.GoToAsync(Routes.Settings);
+
+    [RelayCommand]
+    private Task OpenSchedule() => _navigation.GoToAsync(Routes.AvailabilitySchedule);
+
     public bool IsDebugBuild =>
 #if DEBUG
         true;

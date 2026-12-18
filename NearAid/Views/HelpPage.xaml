@@ -4,121 +4,122 @@
              xmlns:res="clr-namespace:NearAid.Resources.Strings"
              x:Class="NearAid.Views.HelpPage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="#FF6B6B">
-    <!-- BindingContext = NearAid.ViewModels.HelpViewModel (set in the .cs later).
-         Bindings: CanRequest, IsBystanderMode, IsMedicMode,
-         RequestMedicCommand, ShowBystanderCommand, ShowMedicCommand. -->
+             BackgroundColor="{StaticResource CanvasLight}">
 
-    <ContentPage.Resources>
-        <Color x:Key="Crimson">#990033</Color>
-        <Color x:Key="ModeInactive">#D9D9D4</Color>
+    <Grid RowDefinitions="Auto,*,Auto">
 
-        <!-- Bystander / Medic switch buttons: grey when inactive, white when selected -->
-        <Style x:Key="ModeButton" TargetType="Button">
-            <Setter Property="BackgroundColor" Value="Transparent" />
-            <Setter Property="TextColor" Value="{StaticResource ModeInactive}" />
-            <Setter Property="FontSize" Value="20" />
-            <Setter Property="FontAttributes" Value="Bold" />
-            <Setter Property="HeightRequest" Value="56" />
-            <Setter Property="CornerRadius" Value="0" />
-        </Style>
-    </ContentPage.Resources>
-
-    <Border BackgroundColor="White"
-            StrokeThickness="0"
-            StrokeShape="RoundRectangle 40,40,0,0"
-            Margin="0,24,0,0">
-        <Grid RowDefinitions="Auto,*,Auto" Padding="24,16,24,24">
-
-            <!-- Top bar: Bystander account badge + EN/AR button + Profile button -->
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,52" ColumnSpacing="10">
-                <Border IsVisible="{Binding IsSignedIn}"
-                        BackgroundColor="#FDECEC"
-                        StrokeThickness="0"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="14,6"
-                        HorizontalOptions="Start"
-                        VerticalOptions="Center">
-                    <Label Text="{Binding AccountBadgeText}"
-                           FontSize="15"
+        <!-- Branded Crimson Header -->
+        <Border Grid.Row="0"
+                Background="{StaticResource BrandHeaderGradient}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 0,0,28,28"
+                Padding="20,18,20,22"
+                Shadow="{StaticResource CardShadow}">
+            <Grid ColumnDefinitions="*,Auto,Auto,46" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                    <Label Text="NearAid"
+                           FontSize="24"
                            FontAttributes="Bold"
-                           TextColor="{StaticResource Crimson}" />
-                </Border>
+                           TextColor="White" />
+                    <Border IsVisible="{Binding IsSignedIn}"
+                            BackgroundColor="#26FFFFFF"
+                            Stroke="#4DFFFFFF"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="10,3"
+                            HorizontalOptions="Start">
+                        <Label Text="{Binding AccountBadgeText}"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                    </Border>
+                </VerticalStackLayout>
+
                 <Button Grid.Column="1"
                         Text="{Binding LanguageToggleLabel}"
                         Command="{Binding ToggleLanguageCommand}"
-                        BackgroundColor="#FDECEC"
-                        TextColor="{StaticResource Crimson}"
-                        FontSize="15"
-                        FontAttributes="Bold"
-                        HeightRequest="44"
-                        CornerRadius="22"
-                        Padding="14,0"
+                        Style="{StaticResource HeaderPillButton}"
                         VerticalOptions="Center" />
+
                 <Button Grid.Column="2"
+                        Text="⚙"
+                        Command="{Binding OpenSettingsCommand}"
+                        Style="{StaticResource HeaderPillButton}"
+                        WidthRequest="42"
+                        Padding="0"
+                        FontSize="18"
+                        VerticalOptions="Center" />
+
+                <Button Grid.Column="3"
                         Text="{Binding Initial}"
                         Command="{Binding OpenProfileCommand}"
-                        BackgroundColor="{StaticResource Crimson}"
-                        TextColor="White"
-                        FontSize="22"
+                        BackgroundColor="White"
+                        TextColor="{StaticResource Primary}"
+                        FontSize="20"
                         FontAttributes="Bold"
-                        WidthRequest="52"
-                        HeightRequest="52"
-                        CornerRadius="26"
+                        WidthRequest="46"
+                        HeightRequest="46"
+                        CornerRadius="23"
+                        Padding="0"
+                        VerticalOptions="Center"
                         SemanticProperties.Description="{x:Static res:AppResources.Medic_ProfileDescription}" />
             </Grid>
+        </Border>
 
-            <!-- Main action: big Request Medic circle -->
-            <Button Grid.Row="1"
-                    Text="{x:Static res:AppResources.Help_RequestMedic}"
-                    Command="{Binding RequestMedicCommand}"
-                    IsEnabled="{Binding CanRequest}"
-                    BackgroundColor="{StaticResource Crimson}"
-                    TextColor="White"
-                    FontSize="40"
-                    FontAttributes="Bold"
-                    WidthRequest="300"
-                    HeightRequest="300"
-                    CornerRadius="150"
-                    Padding="24"
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center"
-                    SemanticProperties.Hint="{x:Static res:AppResources.Help_RequestHint}" />
+        <!-- Hero SOS Action Area (Simple & Unmistakable) -->
+        <VerticalStackLayout Grid.Row="1"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             Spacing="22"
+                             Padding="24">
 
-            <!-- Bystander / Medic switch (only visible when signed out) -->
-            <Border Grid.Row="2"
-                    IsVisible="{Binding ShowModeSwitch}"
-                    BackgroundColor="{StaticResource Crimson}"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 28"
-                    HeightRequest="56"
-                    Margin="0,0,0,8">
-                <Grid ColumnDefinitions="*,2,*">
-                    <Button Grid.Column="0"
-                            Text="{x:Static res:AppResources.Help_Bystander}"
-                            Style="{StaticResource ModeButton}"
-                            Command="{Binding ShowBystanderCommand}">
-                        <Button.Triggers>
-                            <DataTrigger TargetType="Button" Binding="{Binding IsBystanderMode}" Value="True">
-                                <Setter Property="TextColor" Value="White" />
-                            </DataTrigger>
-                        </Button.Triggers>
-                    </Button>
-
-                    <BoxView Grid.Column="1" Color="White" WidthRequest="2" />
-
-                    <Button Grid.Column="2"
-                            Text="{x:Static res:AppResources.Help_Medic}"
-                            Style="{StaticResource ModeButton}"
-                            Command="{Binding ShowMedicCommand}">
-                        <Button.Triggers>
-                            <DataTrigger TargetType="Button" Binding="{Binding IsMedicMode}" Value="True">
-                                <Setter Property="TextColor" Value="White" />
-                            </DataTrigger>
-                        </Button.Triggers>
-                    </Button>
-                </Grid>
+            <!-- Outer Halo Ring -->
+            <Border BackgroundColor="#18C81E32"
+                    Stroke="#30C81E32"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 155"
+                    WidthRequest="310"
+                    HeightRequest="310"
+                    Padding="18"
+                    HorizontalOptions="Center">
+                <!-- Inner Halo Ring -->
+                <Border BackgroundColor="#28C81E32"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 137"
+                        Padding="14">
+                    <Button Text="{x:Static res:AppResources.Help_RequestMedic}"
+                            Command="{Binding RequestMedicCommand}"
+                            IsEnabled="{Binding CanRequest}"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            FontSize="32"
+                            FontAttributes="Bold"
+                            CornerRadius="123"
+                            Padding="20"
+                            Shadow="{StaticResource HeroShadow}"
+                            SemanticProperties.Hint="{x:Static res:AppResources.Help_RequestHint}" />
+                </Border>
             </Border>
-        </Grid>
-    </Border>
+
+            <Label Text="{x:Static res:AppResources.Help_RequestHint}"
+                   FontSize="15"
+                   TextColor="{StaticResource TextSecondary}"
+                   HorizontalTextAlignment="Center"
+                   MaxLines="2" />
+        </VerticalStackLayout>
+
+        <!-- Bottom Emergency Call Action -->
+        <VerticalStackLayout Grid.Row="2" Padding="20,0,20,22">
+            <Button Text="{Binding CallAmbulanceButtonText}"
+                    Command="{Binding CallAmbulanceCommand}"
+                    BackgroundColor="{StaticResource UrgentOrange}"
+                    TextColor="White"
+                    FontSize="17"
+                    FontAttributes="Bold"
+                    CornerRadius="16"
+                    HeightRequest="56"
+                    Shadow="{StaticResource ButtonShadow}" />
+        </VerticalStackLayout>
+
+    </Grid>
 </ContentPage>

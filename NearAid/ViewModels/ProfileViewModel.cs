@@ -180,7 +180,7 @@ public partial class ProfileViewModel : ObservableObject
     [RelayCommand] private Task GoBack() => _navigation.GoToAsync("..");
     [RelayCommand] private Task OpenSettings() => _navigation.GoToAsync(Routes.Settings);
     [RelayCommand] private Task OpenAccessibility() => _navigation.GoToAsync(Routes.AvailabilitySchedule);
-    [RelayCommand] private void AddCertification() { }
+    [RelayCommand] private Task AddCertification() => _navigation.GoToAsync(Routes.Authentication);
 
     [RelayCommand]
     private async Task SignOut()

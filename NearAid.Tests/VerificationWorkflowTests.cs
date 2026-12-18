@@ -136,6 +136,51 @@ public class VerificationWorkflowTests
         Assert.Equal("Expired ID", logs[1].Notes);
     }
 
+    [Fact]
+    public async Task AdminIndex_ExcludesPendingMedicsWithoutDocuments_UntilDocumentUploaded()
+    {
+        var (provider, db, _, uploadsDir) = TestHelpers.CreateTestServices();
+        try
+        {
+            var userManager = provider.GetRequiredService<UserManager<ApplicationUser>>();
+            var medic = new ApplicationUser { UserName = "newmedic@test.com", Email = "newmedic@test.com", FullName = "New Medic" };
+            await userManager.CreateAsync(medic, "Password1");
+            await userManager.AddToRoleAsync(medic, AppRoles.Medic);
+
+            var profile = new MedicProfile { UserId = medic.Id, Status = VerificationStatus.Pending, Level = MedicLevel.None };
+            db.MedicProfiles.Add(profile);
+            await db.SaveChangesAsync();
+
+            var adminController = new MedicsController(
+                db,
+                provider.GetRequiredService<DocumentStorageService>(),
+                CreateFakeNotifier(db, provider.GetRequiredService<IConfiguration>()));
+
+            // Before uploading documents, medic should not appear in Pending or All views.
+            var pendingView = Assert.IsType<ViewResult>(await adminController.Index(VerificationStatus.Pending, CancellationToken.None));
+            Assert.Empty(Assert.IsType<List<MedicProfile>>(pendingView.Model));
+
+            var allView = Assert.IsType<ViewResult>(await adminController.Index(null, CancellationToken.None));
+            Assert.Empty(Assert.IsType<List<MedicProfile>>(allView.Model));
+
+            // After uploading a document, medic appears in the admin queue.
+            var medicController = new MedicController(db, provider.GetRequiredService<DocumentStorageService>());
+            TestHelpers.SetUser(medicController, medic.Id, medic.Email!, AppRoles.Medic);
+            var uploadResult = await medicController.UploadDocument(MakeFormFile("id.pdf", "application/pdf"), CancellationToken.None);
+            Assert.IsType<OkObjectResult>(uploadResult);
+
+            pendingView = Assert.IsType<ViewResult>(await adminController.Index(VerificationStatus.Pending, CancellationToken.None));
+            var medics = Assert.IsType<List<MedicProfile>>(pendingView.Model);
+            Assert.Single(medics);
+            Assert.Equal(profile.Id, medics[0].Id);
+        }
+        finally
+        {
+            if (Directory.Exists(uploadsDir))
+                Directory.Delete(uploadsDir, recursive: true);
+        }
+    }
+
     private sealed class FakeTempDataProvider : ITempDataProvider
     {
         public IDictionary<string, object> LoadTempData(HttpContext context) => new Dictionary<string, object>();

@@ -40,7 +40,9 @@ public class MedicController : ControllerBase
         if (!isValid)
             return BadRequest(new { message = error });
 
-        var profile = await _db.MedicProfiles.FirstOrDefaultAsync(p => p.UserId == userId, ct);
+        var profile = await _db.MedicProfiles
+            .Include(p => p.Documents)
+            .FirstOrDefaultAsync(p => p.UserId == userId, ct);
         if (profile is null)
         {
             profile = new MedicProfile
@@ -59,6 +61,10 @@ public class MedicController : ControllerBase
             profile.Status = VerificationStatus.Pending;
             profile.RejectionReason = null;
             profile.ReviewedAt = null;
+            profile.SubmittedAt = DateTime.UtcNow;
+        }
+        else if (profile.Documents.Count == 0)
+        {
             profile.SubmittedAt = DateTime.UtcNow;
         }
 

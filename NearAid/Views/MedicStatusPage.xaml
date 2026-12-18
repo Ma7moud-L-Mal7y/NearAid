@@ -7,66 +7,169 @@
              x:Class="NearAid.Views.MedicStatusPage"
              x:DataType="vm:MedicStatusViewModel"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="#FF6B6B">
+             BackgroundColor="{StaticResource CanvasLight}">
     <ContentPage.Resources>
-        <Color x:Key="CoralText">#D94550</Color>
-        <Color x:Key="Crimson">#990033</Color>
-        <Color x:Key="CardGray">#D6D1D1</Color>
-        <Color x:Key="SuccessGreen">#2E7D32</Color>
         <conv:InvertBoolConverter x:Key="InvertBool" />
     </ContentPage.Resources>
 
-    <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 40,40,0,0" Margin="0,24,0,0">
-        <Grid RowDefinitions="Auto,*,Auto" Padding="24" RowSpacing="20">
-            <Label Grid.Row="0" Text="{x:Static res:AppResources.MedicStatus_Title}" FontSize="32" FontAttributes="Bold" TextColor="{StaticResource CoralText}" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
+    <Grid RowDefinitions="Auto,*,Auto">
 
-            <ScrollView Grid.Row="1">
-                <VerticalStackLayout Spacing="20" VerticalOptions="Center">
-                    <Border BackgroundColor="#E8E4DC" StrokeThickness="0" StrokeShape="RoundRectangle 24" HeightRequest="240" Padding="0">
-                        <ContentView x:Name="MapHost" />
-                    </Border>
+        <!-- Branded Header -->
+        <Border Grid.Row="0"
+                Background="{StaticResource BrandHeaderGradient}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 0,0,28,28"
+                Padding="20,18,20,20"
+                Shadow="{StaticResource CardShadow}">
+            <Label Text="{x:Static res:AppResources.MedicStatus_Title}"
+                   FontSize="26"
+                   FontAttributes="Bold"
+                   TextColor="White"
+                   HorizontalTextAlignment="Center"
+                   SemanticProperties.HeadingLevel="Level1" />
+        </Border>
 
-                    <Border BackgroundColor="{StaticResource CardGray}" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="16,12">
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding StatusText}" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Crimson}" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding StatusText, StringFormat='Current status: {0}'}" />
-                            <Label Text="{Binding DistanceText}" FontSize="18" TextColor="#3A0A16" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding DistanceText}" />
-                            <Label Text="{Binding ActionMessage}" IsVisible="{Binding HasActionMessage}" FontSize="16" TextColor="{StaticResource Crimson}" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding ActionMessage}" />
-                        </VerticalStackLayout>
-                    </Border>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16" Padding="20">
 
-                    <VerticalStackLayout Spacing="10" IsVisible="{Binding HasArrived, Converter={StaticResource InvertBool}}">
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                            <Button Grid.Column="0" Text="{x:Static res:AppResources.MedicStatus_Drive}" Command="{Binding SelectDriveModeCommand}" FontSize="16" FontAttributes="Bold" CornerRadius="14" MinimumHeightRequest="48" BackgroundColor="#F2EFEF" TextColor="#3A0A16">
-                                <Button.Triggers>
-                                    <DataTrigger TargetType="Button" Binding="{Binding IsDrivingMode}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="{StaticResource Crimson}" />
-                                        <Setter Property="TextColor" Value="White" />
-                                    </DataTrigger>
-                                </Button.Triggers>
-                            </Button>
-                            <Button Grid.Column="1" Text="{x:Static res:AppResources.MedicStatus_Walk}" Command="{Binding SelectWalkModeCommand}" FontSize="16" FontAttributes="Bold" CornerRadius="14" MinimumHeightRequest="48" BackgroundColor="#F2EFEF" TextColor="#3A0A16">
-                                <Button.Triggers>
-                                    <DataTrigger TargetType="Button" Binding="{Binding IsWalkingMode}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="{StaticResource Crimson}" />
-                                        <Setter Property="TextColor" Value="White" />
-                                    </DataTrigger>
-                                </Button.Triggers>
-                            </Button>
-                        </Grid>
+                <!-- Framed Map Card -->
+                <Border BackgroundColor="White"
+                        Stroke="{StaticResource CardBorder}"
+                        StrokeThickness="1.5"
+                        StrokeShape="RoundRectangle 22"
+                        HeightRequest="240"
+                        Padding="0"
+                        Shadow="{StaticResource CardShadow}">
+                    <ContentView x:Name="MapHost" />
+                </Border>
 
-                        <Button Text="{x:Static res:AppResources.MedicStatus_Navigate}" Command="{Binding OpenInMapsCommand}" BackgroundColor="#3A0A16" TextColor="White" FontSize="18" FontAttributes="Bold" CornerRadius="16" MinimumHeightRequest="52" />
+                <!-- Status & Distance Card -->
+                <Border Style="{StaticResource ElevatedCard}" Padding="18">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding StatusText}"
+                               FontSize="22"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"
+                               HorizontalTextAlignment="Center"
+                               SemanticProperties.Description="{Binding StatusText, StringFormat='Current status: {0}'}" />
+                        <Label Text="{Binding DistanceText}"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}"
+                               HorizontalTextAlignment="Center"
+                               SemanticProperties.Description="{Binding DistanceText}" />
+                        <Label Text="{Binding ActionMessage}"
+                               IsVisible="{Binding HasActionMessage}"
+                               FontSize="15"
+                               TextColor="{StaticResource TextSecondary}"
+                               HorizontalTextAlignment="Center"
+                               SemanticProperties.Description="{Binding ActionMessage}" />
                     </VerticalStackLayout>
+                </Border>
 
-                    <Label Text="✓" IsVisible="{Binding HasArrived}" FontSize="64" TextColor="{StaticResource SuccessGreen}" HorizontalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                <!-- Travel Mode & Navigation Controls -->
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding HasArrived, Converter={StaticResource InvertBool}}">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0"
+                                Text="{x:Static res:AppResources.MedicStatus_Drive}"
+                                Command="{Binding SelectDriveModeCommand}"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                CornerRadius="14"
+                                HeightRequest="50"
+                                BackgroundColor="White"
+                                BorderColor="{StaticResource InputBorder}"
+                                BorderWidth="1.5"
+                                TextColor="{StaticResource TextPrimary}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsDrivingMode}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="BorderColor" Value="{StaticResource PrimaryDark}" />
+                                    <Setter Property="TextColor" Value="White" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Grid.Column="1"
+                                Text="{x:Static res:AppResources.MedicStatus_Walk}"
+                                Command="{Binding SelectWalkModeCommand}"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                CornerRadius="14"
+                                HeightRequest="50"
+                                BackgroundColor="White"
+                                BorderColor="{StaticResource InputBorder}"
+                                BorderWidth="1.5"
+                                TextColor="{StaticResource TextPrimary}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsWalkingMode}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="BorderColor" Value="{StaticResource PrimaryDark}" />
+                                    <Setter Property="TextColor" Value="White" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </Grid>
+
+                    <Button Text="{x:Static res:AppResources.MedicStatus_Navigate}"
+                            Command="{Binding OpenInMapsCommand}"
+                            Style="{StaticResource SecondaryButton}"
+                            HeightRequest="54" />
                 </VerticalStackLayout>
-            </ScrollView>
 
-            <VerticalStackLayout Grid.Row="2" Spacing="12">
-                <Button Text="{x:Static res:AppResources.MedicStatus_EnRoute}" BackgroundColor="{StaticResource Crimson}" TextColor="White" FontSize="20" FontAttributes="Bold" CornerRadius="16" MinimumHeightRequest="56" IsVisible="{Binding CanMarkEnRoute}" Command="{Binding MarkEnRouteCommand}" />
-                <Button Text="{x:Static res:AppResources.MedicStatus_Arrived}" BackgroundColor="{StaticResource Crimson}" TextColor="White" FontSize="20" FontAttributes="Bold" CornerRadius="16" MinimumHeightRequest="56" IsVisible="{Binding IsEnRoute}" Command="{Binding MarkArrivedCommand}" />
-                <Button Text="{x:Static res:AppResources.MedicStatus_Close}" BackgroundColor="{StaticResource CardGray}" TextColor="{StaticResource Crimson}" FontSize="20" FontAttributes="Bold" CornerRadius="16" MinimumHeightRequest="56" IsVisible="{Binding HasArrived}" Command="{Binding CloseAlertCommand}" />
-                <Button Text="{x:Static res:AppResources.MedicStatus_CancelNoPenalty}" BackgroundColor="Transparent" TextColor="{StaticResource Crimson}" FontSize="16" FontAttributes="Bold" MinimumHeightRequest="48" IsVisible="{Binding HasArrived, Converter={StaticResource InvertBool}}" Command="{Binding CancelWithoutPenaltyCommand}" />
+                <Border IsVisible="{Binding HasArrived}"
+                        BackgroundColor="{StaticResource SuccessTint}"
+                        Stroke="{StaticResource SuccessGreen}"
+                        StrokeThickness="1.5"
+                        StrokeShape="RoundRectangle 40"
+                        WidthRequest="80"
+                        HeightRequest="80"
+                        HorizontalOptions="Center">
+                    <Label Text="✓"
+                           FontSize="42"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource SuccessGreen}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           AutomationProperties.IsInAccessibleTree="False" />
+                </Border>
             </VerticalStackLayout>
-        </Grid>
-    </Border>
+        </ScrollView>
+
+        <!-- Bottom Progression Actions -->
+        <VerticalStackLayout Grid.Row="2" Padding="20,8,20,22" Spacing="10">
+            <Button Text="{x:Static res:AppResources.MedicStatus_EnRoute}"
+                    Style="{StaticResource PrimaryButton}"
+                    IsVisible="{Binding CanMarkEnRoute}"
+                    Command="{Binding MarkEnRouteCommand}" />
+
+            <Button Text="{x:Static res:AppResources.MedicStatus_Arrived}"
+                    BackgroundColor="{StaticResource SuccessGreen}"
+                    TextColor="White"
+                    FontSize="19"
+                    FontAttributes="Bold"
+                    CornerRadius="16"
+                    HeightRequest="58"
+                    Shadow="{StaticResource ButtonShadow}"
+                    IsVisible="{Binding IsEnRoute}"
+                    Command="{Binding MarkArrivedCommand}" />
+
+            <Button Text="{x:Static res:AppResources.MedicStatus_Close}"
+                    Style="{StaticResource NeutralButton}"
+                    HeightRequest="54"
+                    IsVisible="{Binding HasArrived}"
+                    Command="{Binding CloseAlertCommand}" />
+
+            <Button Text="{x:Static res:AppResources.MedicStatus_CancelNoPenalty}"
+                    BackgroundColor="White"
+                    BorderColor="{StaticResource Primary}"
+                    BorderWidth="1.5"
+                    TextColor="{StaticResource Primary}"
+                    FontSize="15"
+                    FontAttributes="Bold"
+                    CornerRadius="14"
+                    HeightRequest="48"
+                    IsVisible="{Binding HasArrived, Converter={StaticResource InvertBool}}"
+                    Command="{Binding CancelWithoutPenaltyCommand}" />
+        </VerticalStackLayout>
+    </Grid>
 </ContentPage>

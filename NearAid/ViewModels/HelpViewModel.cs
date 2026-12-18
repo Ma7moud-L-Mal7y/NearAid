@@ -59,8 +59,20 @@ public partial class HelpViewModel : ObservableObject
     [ObservableProperty]
     private bool _canRequest = true;
 
+    public string CallAmbulanceButtonText => string.Format(AppResources.Request_CallAmbulanceButton, ApiConfig.EmergencyNumber);
+
     [RelayCommand]
     private Task OpenProfile() => _navigation.GoToAsync(_session?.IsSignedIn == true ? Routes.Profile : Routes.SignUp);
+
+    [RelayCommand]
+    private Task OpenSettings() => _navigation.GoToAsync(Routes.Settings);
+
+    [RelayCommand]
+    private async Task CallAmbulance()
+    {
+        try { await Launcher.Default.OpenAsync($"tel:{ApiConfig.EmergencyNumber}"); }
+        catch { /* Dialer unavailable on device */ }
+    }
 
     [RelayCommand]
     private async Task RequestMedic()

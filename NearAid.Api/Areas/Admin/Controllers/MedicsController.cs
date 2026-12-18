@@ -30,6 +30,7 @@ public class MedicsController : Controller
         var query = _db.MedicProfiles
             .Include(p => p.User)
             .Include(p => p.Documents)
+            .Where(p => p.Status != VerificationStatus.Pending || p.Documents.Any())
             .AsQueryable();
 
         if (status.HasValue)

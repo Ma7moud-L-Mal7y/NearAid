@@ -31,6 +31,20 @@ public partial class SignUpViewModel : ObservableObject
     private string SelectedRole => IsMedic ? AppRoles.Medic : AppRoles.Requester;
 
     [RelayCommand]
+    private void SelectRequester()
+    {
+        IsRequester = true;
+        IsMedic = false;
+    }
+
+    [RelayCommand]
+    private void SelectMedic()
+    {
+        IsMedic = true;
+        IsRequester = false;
+    }
+
+    [RelayCommand]
     private Task Close() => _navigation.GoToAsync("..");
 
     [RelayCommand]
