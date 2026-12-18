@@ -161,27 +161,34 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Past Alerts Card -->
+                <!-- Account Email Card -->
                 <Border Style="{StaticResource ElevatedCard}">
-                    <VerticalStackLayout Spacing="12">
-                        <Label Text="{x:Static res:AppResources.Profile_PastAlerts}"
-                               FontSize="19"
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource TextPrimary}"
-                               SemanticProperties.HeadingLevel="Level2" />
-                        <Border BackgroundColor="{StaticResource CanvasLight}" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="14,12">
-                            <Label Text="{x:Static res:AppResources.Profile_Emergency1}"
-                                   FontSize="16"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource Primary}" />
+                    <Grid ColumnDefinitions="48,*" ColumnSpacing="14">
+                        <Border Grid.Column="0"
+                                BackgroundColor="{StaticResource PrimaryTint}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 14"
+                                WidthRequest="48"
+                                HeightRequest="48"
+                                VerticalOptions="Center"
+                                AutomationProperties.IsInAccessibleTree="False">
+                            <Label Text="✉"
+                                   FontSize="22"
+                                   TextColor="{StaticResource Primary}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
                         </Border>
-                        <Border BackgroundColor="{StaticResource CanvasLight}" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="14,12">
-                            <Label Text="{x:Static res:AppResources.Profile_Emergency2}"
-                                   FontSize="16"
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{x:Static res:AppResources.Field_Email}"
+                                   FontSize="13"
                                    FontAttributes="Bold"
-                                   TextColor="{StaticResource Primary}" />
-                        </Border>
-                    </VerticalStackLayout>
+                                   TextColor="{StaticResource TextMuted}" />
+                            <Label Text="{Binding UserEmail}"
+                                   FontSize="17"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}" />
+                        </VerticalStackLayout>
+                    </Grid>
                 </Border>
 
             </VerticalStackLayout>

@@ -35,6 +35,8 @@ public partial class ProfileViewModel : ObservableObject
     }
 
     public string Initial => string.IsNullOrWhiteSpace(_session.UserName) ? "?" : _session.UserName[..1].ToUpperInvariant();
+    public string UserName => string.IsNullOrWhiteSpace(_session.UserName) ? AppResources.Profile_Title : _session.UserName;
+    public string UserEmail => string.IsNullOrWhiteSpace(_session.Email) ? "—" : _session.Email;
     public bool IsMedic => _session.IsSignedIn && _session.Role == NearAid.Shared.Constants.AppRoles.Medic;
     public string HeaderTitle => IsMedic ? AppResources.Medic_Title : AppResources.Account_BystanderBadge;
     public string AccountBadgeText => IsMedic ? AppResources.Account_MedicBadge : AppResources.Account_BystanderBadge;
@@ -44,6 +46,8 @@ public partial class ProfileViewModel : ObservableObject
     {
         await _session.LoadSessionAsync();
         OnPropertyChanged(nameof(Initial));
+        OnPropertyChanged(nameof(UserName));
+        OnPropertyChanged(nameof(UserEmail));
         OnPropertyChanged(nameof(IsMedic));
         OnPropertyChanged(nameof(HeaderTitle));
         OnPropertyChanged(nameof(AccountBadgeText));
