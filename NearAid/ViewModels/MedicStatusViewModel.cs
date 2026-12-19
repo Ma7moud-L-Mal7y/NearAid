@@ -7,6 +7,14 @@ using NearAid.Shared.Services;
 
 namespace NearAid.ViewModels;
 
+public sealed record RouteOverlay(
+    double MedicLat,
+    double MedicLon,
+    double RequesterLat,
+    double RequesterLon,
+    IReadOnlyList<(double Latitude, double Longitude)> Coordinates,
+    bool IsFallback);
+
 [QueryProperty(nameof(AlertIdText), "alertId")]
 public partial class MedicStatusViewModel : ObservableObject
 {
@@ -16,6 +24,9 @@ public partial class MedicStatusViewModel : ObservableObject
     private readonly IAlertService _alerts;
     private readonly IDialogService _dialogs;
     private readonly IAlertTimingService? _timing;
+    private readonly ILocationService? _location;
+    private readonly IRoutingService? _routing;
+    private CancellationTokenSource? _routeCts;
 
     public MedicStatusViewModel(
         INavigationService navigation,
@@ -23,7 +34,9 @@ public partial class MedicStatusViewModel : ObservableObject
         ISessionService session,
         IAlertService alerts,
         IDialogService dialogs,
-        IAlertTimingService? timing = null)
+        IAlertTimingService? timing = null,
+        ILocationService? location = null,
+        IRoutingService? routing = null)
     {
         _navigation = navigation;
         _signalR = signalR;
@@ -31,6 +44,8 @@ public partial class MedicStatusViewModel : ObservableObject
         _alerts = alerts;
         _dialogs = dialogs;
         _timing = timing;
+        _location = location;
+        _routing = routing;
         _statusText = AppResources.MedicStatus_Accepted;
         _distanceText = AppResources.MedicStatus_LocationPlaceholder;
         _alerts.AlertChanged += OnAlertChanged;
@@ -56,7 +71,11 @@ public partial class MedicStatusViewModel : ObservableObject
     [ObservableProperty] private bool _isWalkingMode;
     public bool IsDrivingMode => !IsWalkingMode;
     partial void OnIsWalkingModeChanged(bool value) => OnPropertyChanged(nameof(IsDrivingMode));
+
+    public RouteOverlay? CurrentRoute { get; private set; }
     public event Action<double, double>? MapCoordinatesUpdated;
+    public event Action<RouteOverlay>? RouteUpdated;
+
     public bool HasActionMessage => !string.IsNullOrWhiteSpace(ActionMessage);
     partial void OnActionMessageChanged(string value) => OnPropertyChanged(nameof(HasActionMessage));
 
@@ -69,10 +88,8 @@ public partial class MedicStatusViewModel : ObservableObject
             Apply(alert.Status);
             if (alert.RequesterLat.HasValue && alert.RequesterLon.HasValue)
             {
-                DistanceText = $"Requester: {alert.RequesterLat.Value:F5}, {alert.RequesterLon.Value:F5}";
-                MapLat = alert.RequesterLat.Value;
-                MapLon = alert.RequesterLon.Value;
-                MapCoordinatesUpdated?.Invoke(alert.RequesterLat.Value, alert.RequesterLon.Value);
+                ApplyRequesterCoordinates(alert.RequesterLat.Value, alert.RequesterLon.Value);
+                await UpdateRouteAsync();
             }
         }
     }
@@ -85,12 +102,94 @@ public partial class MedicStatusViewModel : ObservableObject
             Apply(alert.Status);
             if (alert.RequesterLat.HasValue && alert.RequesterLon.HasValue)
             {
-                DistanceText = $"Requester: {alert.RequesterLat.Value:F5}, {alert.RequesterLon.Value:F5}";
-                MapLat = alert.RequesterLat.Value;
-                MapLon = alert.RequesterLon.Value;
-                MapCoordinatesUpdated?.Invoke(alert.RequesterLat.Value, alert.RequesterLon.Value);
+                ApplyRequesterCoordinates(alert.RequesterLat.Value, alert.RequesterLon.Value);
+                _ = UpdateRouteAsync();
             }
         });
+    }
+
+    private void ApplyRequesterCoordinates(double lat, double lon)
+    {
+        MapLat = lat;
+        MapLon = lon;
+        if (CurrentRoute is null)
+        {
+            DistanceText = $"Requester: {lat:F5}, {lon:F5}";
+            MapCoordinatesUpdated?.Invoke(lat, lon);
+        }
+    }
+
+    private async Task UpdateRouteAsync()
+    {
+        if (!MapLat.HasValue || !MapLon.HasValue)
+            return;
+
+        if (_location is null || _routing is null)
+        {
+            MapCoordinatesUpdated?.Invoke(MapLat.Value, MapLon.Value);
+            return;
+        }
+
+        _routeCts?.Cancel();
+        _routeCts?.Dispose();
+        _routeCts = new CancellationTokenSource();
+        var ct = _routeCts.Token;
+
+        try
+        {
+            var hasPermission = await _location.HasLocationPermissionAsync();
+            if (!hasPermission)
+                hasPermission = await _location.RequestLocationPermissionAsync();
+
+            var medicPos = hasPermission ? await _location.GetCurrentLocationAsync() : null;
+            if (ct.IsCancellationRequested) return;
+
+            if (medicPos is null)
+            {
+                DistanceText = $"Requester: {MapLat.Value:F5}, {MapLon.Value:F5}";
+                MapCoordinatesUpdated?.Invoke(MapLat.Value, MapLon.Value);
+                return;
+            }
+
+            var route = await _routing.GetRouteAsync(
+                medicPos.Value.Latitude,
+                medicPos.Value.Longitude,
+                MapLat.Value,
+                MapLon.Value,
+                IsWalkingMode,
+                ct);
+
+            if (ct.IsCancellationRequested) return;
+
+            var overlay = new RouteOverlay(
+                medicPos.Value.Latitude,
+                medicPos.Value.Longitude,
+                MapLat.Value,
+                MapLon.Value,
+                route.Coordinates,
+                route.IsFallback);
+
+            RunOnMain(() =>
+            {
+                CurrentRoute = overlay;
+                DistanceText = FormatRouteSummary(route.DistanceMeters, route.DurationSeconds, IsWalkingMode);
+                RouteUpdated?.Invoke(overlay);
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by a newer route request
+        }
+    }
+
+    private static string FormatRouteSummary(double distanceMeters, double durationSeconds, bool isWalking)
+    {
+        var distLabel = distanceMeters < 1000
+            ? $"{Math.Round(distanceMeters):F0} m"
+            : $"{distanceMeters / 1000.0:F1} km";
+        var mins = Math.Max(1, (int)Math.Round(durationSeconds / 60.0));
+        var modeLabel = isWalking ? AppResources.MedicStatus_Walk : AppResources.MedicStatus_Drive;
+        return $"{distLabel} • ~{mins} min ({modeLabel})";
     }
 
     private void Apply(AlertStatus status)
@@ -112,10 +211,30 @@ public partial class MedicStatusViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SelectWalkMode() => IsWalkingMode = true;
+    private void SelectWalkMode()
+    {
+        IsWalkingMode = true;
+        _ = UpdateRouteAsync();
+    }
 
     [RelayCommand]
-    private void SelectDriveMode() => IsWalkingMode = false;
+    private void SelectDriveMode()
+    {
+        IsWalkingMode = false;
+        _ = UpdateRouteAsync();
+    }
+
+    [RelayCommand]
+    private async Task RefreshRoute()
+    {
+        if (!MapLat.HasValue || !MapLon.HasValue)
+        {
+            ActionMessage = AppResources.MedicStatus_LocationUnavailable;
+            return;
+        }
+
+        await UpdateRouteAsync();
+    }
 
     [RelayCommand]
     private async Task OpenInMaps()

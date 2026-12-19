@@ -179,6 +179,7 @@ public static class AppResources
     public static string Profile_UploadHint => Get(nameof(Profile_UploadHint));
 
     public static string MedicStatus_Navigate => Get(nameof(MedicStatus_Navigate));
+    public static string MedicStatus_RefreshRoute => Get(nameof(MedicStatus_RefreshRoute));
     public static string MedicStatus_Walk => Get(nameof(MedicStatus_Walk));
     public static string MedicStatus_Drive => Get(nameof(MedicStatus_Drive));
     public static string MedicStatus_LocationUnavailable => Get(nameof(MedicStatus_LocationUnavailable));

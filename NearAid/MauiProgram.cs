@@ -25,6 +25,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ISessionService, SessionService>();
 		builder.Services.AddSingleton<IAuthService, AuthService>();
 		builder.Services.AddSingleton<ILocationService, LocationService>();
+		builder.Services.AddSingleton<IRoutingService, RoutingService>();
 		builder.Services.AddSingleton<ICheckInService, CheckInService>();
 		builder.Services.AddSingleton<IAvailabilityApi, AvailabilityApi>();
 		builder.Services.AddSingleton<ISignalRService, SignalRService>();
