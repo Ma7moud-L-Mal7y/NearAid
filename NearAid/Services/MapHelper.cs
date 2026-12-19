@@ -116,17 +116,17 @@ public static class MapHelper
 
         map.Layers.Add(routeLayer);
         map.Layers.Add(CreatePinLayer(
-            MedicPinLayerName,
-            medicLat,
-            medicLon,
-            Mapsui.Styles.Color.FromArgb(255, 37, 99, 235),
-            scale: 0.75));
-        map.Layers.Add(CreatePinLayer(
             IncidentPinLayerName,
             requesterLat,
             requesterLon,
             Mapsui.Styles.Color.FromArgb(255, 217, 69, 80),
-            scale: 0.85));
+            scale: 0.9));
+        map.Layers.Add(CreatePinLayer(
+            MedicPinLayerName,
+            medicLat,
+            medicLon,
+            Mapsui.Styles.Color.FromArgb(255, 37, 99, 235),
+            scale: 0.65));
 
         var spanX = Math.Max(maxX - minX, 300);
         var spanY = Math.Max(maxY - minY, 300);

@@ -22,13 +22,21 @@ public sealed class RoutingService : IRoutingService
         bool isWalking,
         CancellationToken ct = default)
     {
+        var straightLineMeters = HaversineMeters(originLat, originLon, destLat, destLon);
+        if (straightLineMeters < 50)
+            return CreateFallbackRoute(originLat, originLon, destLat, destLon, isWalking);
+
         try
         {
-            var profile = isWalking ? "foot" : "driving";
-            var url = string.Format(
-                CultureInfo.InvariantCulture,
-                "https://router.project-osrm.org/route/v1/{0}/{1:F6},{2:F6};{3:F6},{4:F6}?overview=full&geometries=geojson",
-                profile, originLon, originLat, destLon, destLat);
+            var url = isWalking
+                ? string.Format(
+                    CultureInfo.InvariantCulture,
+                    "https://routing.openstreetmap.de/routed-foot/route/v1/foot/{0:F6},{1:F6};{2:F6},{3:F6}?overview=full&geometries=geojson",
+                    originLon, originLat, destLon, destLat)
+                : string.Format(
+                    CultureInfo.InvariantCulture,
+                    "https://routing.openstreetmap.de/routed-car/route/v1/driving/{0:F6},{1:F6};{2:F6},{3:F6}?overview=full&geometries=geojson",
+                    originLon, originLat, destLon, destLat);
 
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.UserAgent.ParseAdd("NearAid/1.0");
@@ -46,6 +54,10 @@ public sealed class RoutingService : IRoutingService
                     var route = routes[0];
                     var distance = route.GetProperty("distance").GetDouble();
                     var duration = route.GetProperty("duration").GetDouble();
+
+                    // Guard against one-way street snap loops when origin and destination are very close.
+                    if (straightLineMeters < 250 && distance > straightLineMeters * 4)
+                        return CreateFallbackRoute(originLat, originLon, destLat, destLon, isWalking);
 
                     var coords = new List<(double Latitude, double Longitude)>();
                     var coordArray = route.GetProperty("geometry").GetProperty("coordinates");
