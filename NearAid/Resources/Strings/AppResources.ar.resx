@@ -132,6 +132,9 @@
   <data name="MedicStatus_CancelTitle" xml:space="preserve"><value>إلغاء الاستجابة؟</value></data>
   <data name="MedicStatus_CancelBody" xml:space="preserve"><value>يمكنك الإلغاء بدون جزاء. سيعود التنبيه للبحث إذا لزم الأمر.</value></data>
   <data name="MedicStatus_CancelConfirm" xml:space="preserve"><value>إلغاء الاستجابة</value></data>
+  <data name="MedicStatus_AlertEndedTitle" xml:space="preserve"><value>انتهى التنبيه</value></data>
+  <data name="MedicStatus_BackToAlerts" xml:space="preserve"><value>العودة إلى التنبيهات</value></data>
+  <data name="MedicStatus_ActionFailed" xml:space="preserve"><value>تعذر تحديث الحالة. يرجى التحقق من اتصالك.</value></data>
   <data name="Account_BystanderBadge" xml:space="preserve"><value>حساب مُبلّغ</value></data>
   <data name="Account_MedicBadge" xml:space="preserve"><value>حساب مسعف</value></data>
   <data name="Profile_SignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>

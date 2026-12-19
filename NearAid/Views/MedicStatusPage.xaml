@@ -68,7 +68,7 @@
                 </Border>
 
                 <!-- Travel Mode & Navigation Controls -->
-                <VerticalStackLayout Spacing="10" IsVisible="{Binding HasArrived, Converter={StaticResource InvertBool}}">
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding ShowNavigationControls}">
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button Grid.Column="0"
                                 Text="{x:Static res:AppResources.MedicStatus_Drive}"
@@ -161,13 +161,13 @@
                     CornerRadius="16"
                     HeightRequest="58"
                     Shadow="{StaticResource ButtonShadow}"
-                    IsVisible="{Binding IsEnRoute}"
+                    IsVisible="{Binding CanMarkArrived}"
                     Command="{Binding MarkArrivedCommand}" />
 
             <Button Text="{x:Static res:AppResources.MedicStatus_Close}"
                     Style="{StaticResource NeutralButton}"
                     HeightRequest="54"
-                    IsVisible="{Binding HasArrived}"
+                    IsVisible="{Binding CanCloseAlert}"
                     Command="{Binding CloseAlertCommand}" />
 
             <Button Text="{x:Static res:AppResources.MedicStatus_CancelNoPenalty}"
@@ -179,8 +179,14 @@
                     FontAttributes="Bold"
                     CornerRadius="14"
                     HeightRequest="48"
-                    IsVisible="{Binding HasArrived, Converter={StaticResource InvertBool}}"
+                    IsVisible="{Binding CanCancel}"
                     Command="{Binding CancelWithoutPenaltyCommand}" />
+
+            <Button Text="{x:Static res:AppResources.MedicStatus_BackToAlerts}"
+                    Style="{StaticResource NeutralButton}"
+                    HeightRequest="54"
+                    IsVisible="{Binding IsAlertEnded}"
+                    Command="{Binding ReturnToAlertsCommand}" />
         </VerticalStackLayout>
     </Grid>
 </ContentPage>

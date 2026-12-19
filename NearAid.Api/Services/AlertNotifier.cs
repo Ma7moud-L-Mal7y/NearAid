@@ -117,15 +117,28 @@ public class AlertNotifier
         string? updatedByUserId,
         CancellationToken ct = default)
     {
+        var payload = new
+        {
+            AlertId = alert.Id.ToString(),
+            Status = alert.Status.ToString(),
+            MedicName = medicName,
+            UpdatedBy = updatedByUserId,
+            Timestamp = DateTime.UtcNow
+        };
+
         await _hub.Clients.Group($"alert-{alert.Id}")
-            .SendAsync("AlertStatusChanged", new
-            {
-                AlertId = alert.Id.ToString(),
-                Status = alert.Status.ToString(),
-                MedicName = medicName,
-                UpdatedBy = updatedByUserId,
-                Timestamp = DateTime.UtcNow
-            }, ct);
+            .SendAsync("AlertStatusChanged", payload, ct);
+
+        // Also deliver directly to the accepted medic when someone else (e.g., requester) updates/cancels
+        // so the medic is still notified even if their SignalR connection rejoined without group state.
+        var notifyAcceptedMedic = !string.IsNullOrEmpty(alert.AcceptedMedicId)
+            && !string.Equals(updatedByUserId, alert.AcceptedMedicId, StringComparison.Ordinal);
+
+        if (notifyAcceptedMedic)
+        {
+            await _hub.Clients.User(alert.AcceptedMedicId!)
+                .SendAsync("AlertStatusChanged", payload, ct);
+        }
 
         var (title, body) = alert.Status switch
         {
@@ -151,6 +164,26 @@ public class AlertNotifier
                 ["medicName"] = medicName ?? string.Empty
             },
             highPriority: alert.Status is AlertStatus.Accepted or AlertStatus.Arrived);
+
+        if (notifyAcceptedMedic && alert.Status is AlertStatus.Cancelled or AlertStatus.FalseAlarm or AlertStatus.Closed)
+        {
+            var (medicTitle, medicBody) = alert.Status == AlertStatus.FalseAlarm
+                ? ("False Alarm", "The requester reported this emergency as a false alarm.")
+                : ("Emergency Cancelled", "The requester cancelled this emergency alert.");
+
+            await _fcm.SendToUserAsync(
+                alert.AcceptedMedicId!,
+                medicTitle,
+                medicBody,
+                new Dictionary<string, string>
+                {
+                    ["type"] = "alert_status",
+                    ["alertId"] = alert.Id.ToString(),
+                    ["status"] = alert.Status.ToString(),
+                    ["medicName"] = medicName ?? string.Empty
+                },
+                highPriority: true);
+        }
     }
 
     /// <summary>

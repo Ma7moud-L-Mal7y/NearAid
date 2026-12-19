@@ -132,6 +132,9 @@
   <data name="MedicStatus_CancelTitle" xml:space="preserve"><value>Cancel response?</value></data>
   <data name="MedicStatus_CancelBody" xml:space="preserve"><value>You can cancel without penalty. The alert will return to searching if needed.</value></data>
   <data name="MedicStatus_CancelConfirm" xml:space="preserve"><value>Cancel response</value></data>
+  <data name="MedicStatus_AlertEndedTitle" xml:space="preserve"><value>Alert Ended</value></data>
+  <data name="MedicStatus_BackToAlerts" xml:space="preserve"><value>Back to Alerts</value></data>
+  <data name="MedicStatus_ActionFailed" xml:space="preserve"><value>Could not update status. Please check your connection.</value></data>
   <data name="Account_BystanderBadge" xml:space="preserve"><value>Bystander Account</value></data>
   <data name="Account_MedicBadge" xml:space="preserve"><value>Medic Account</value></data>
   <data name="Profile_SignOut" xml:space="preserve"><value>Sign out</value></data>
