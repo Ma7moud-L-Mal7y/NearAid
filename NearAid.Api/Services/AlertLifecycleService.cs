@@ -338,12 +338,81 @@ public class AlertLifecycleService
 
         await _db.SaveChangesAsync(ct);
 
+        List<MatchedMedicDto> matches = [];
+        if (alert.Location is not null)
+        {
+            matches = await _matching.FindNearbyMedicsAsync(
+                alert.Location.Y, alert.Location.X, alert.CurrentRadiusMeters, now, ct);
+            await RedispatchToNearbyMedicsAsync(alert, matches, now, ct);
+        }
+
         if (_notifier is not null)
         {
             await _notifier.NotifyMedicCancelledAsync(alert, previousMedicName, medicUserId, ct);
         }
 
-        return (true, true, ToResponse(alert, medicUserId, []));
+        return (true, true, ToResponse(alert, medicUserId, matches));
+    }
+
+    private async Task RedispatchToNearbyMedicsAsync(
+        EmergencyAlert alert,
+        List<MatchedMedicDto> matches,
+        DateTime now,
+        CancellationToken ct)
+    {
+        if (matches.Count == 0)
+            return;
+
+        var existingByMedic = await _db.AlertRecipients
+            .Where(r => r.AlertId == alert.Id)
+            .ToDictionaryAsync(r => r.MedicUserId, StringComparer.Ordinal, ct);
+
+        var toNotify = new List<MatchedMedicDto>();
+        foreach (var match in matches)
+        {
+            if (existingByMedic.TryGetValue(match.MedicUserId, out var existing))
+            {
+                // Re-activate medics who were only released because the first medic accepted.
+                // Never re-notify medics who explicitly declined (including the medic who just cancelled).
+                if (existing.Response == AlertRecipientResponse.Released)
+                {
+                    existing.Response = AlertRecipientResponse.Pending;
+                    existing.RespondedAt = null;
+                    existing.NotifiedAt = now;
+                    existing.DistanceMeters = match.DistanceMeters;
+                    existing.SearchStep = alert.SearchStep;
+                    toNotify.Add(match);
+                }
+            }
+            else
+            {
+                _db.AlertRecipients.Add(new AlertRecipient
+                {
+                    AlertId = alert.Id,
+                    MedicUserId = match.MedicUserId,
+                    SearchStep = alert.SearchStep,
+                    DistanceMeters = match.DistanceMeters,
+                    NotifiedAt = now,
+                    Response = AlertRecipientResponse.Pending
+                });
+                toNotify.Add(match);
+            }
+        }
+
+        if (toNotify.Count == 0)
+            return;
+
+        if (alert.Status == AlertStatus.Searching)
+        {
+            alert.Status = AlertStatus.Notified;
+        }
+
+        await _db.SaveChangesAsync(ct);
+
+        if (_notifier is not null)
+        {
+            await _notifier.NotifyIncomingMedicsAsync(alert, toNotify, ct);
+        }
     }
 
     public async Task<AlertResponse?> GetAlertAsync(int alertId, string viewerUserId, CancellationToken ct = default)
