@@ -4,7 +4,7 @@
              xmlns:res="clr-namespace:NearAid.Resources.Strings"
              x:Class="NearAid.Views.HelpPage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource CanvasLight}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
@@ -103,7 +103,7 @@
 
             <Label Text="{x:Static res:AppResources.Help_RequestHint}"
                    FontSize="15"
-                   TextColor="{StaticResource TextSecondary}"
+                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
                    HorizontalTextAlignment="Center"
                    MaxLines="2" />
         </VerticalStackLayout>

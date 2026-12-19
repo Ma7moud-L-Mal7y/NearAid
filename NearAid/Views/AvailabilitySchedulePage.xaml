@@ -6,7 +6,7 @@
              x:Class="NearAid.Views.AvailabilitySchedulePage"
              x:DataType="vm:AvailabilityScheduleViewModel"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource CanvasLight}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
@@ -44,7 +44,7 @@
                             <Label Text="{x:Static res:AppResources.Schedule_QuietHours}"
                                    FontSize="18"
                                    FontAttributes="Bold"
-                                   TextColor="{StaticResource Primary}"
+                                   TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                    VerticalOptions="Center" />
                             <Switch Grid.Column="1"
                                     IsToggled="{Binding QuietHoursEnabled}"
@@ -53,31 +53,31 @@
 
                         <Label Text="{x:Static res:AppResources.Schedule_Description}"
                                FontSize="14"
-                               TextColor="{StaticResource TextSecondary}" />
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
 
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                             <VerticalStackLayout Grid.Column="0" Spacing="6">
                                 <Label Text="{x:Static res:AppResources.Schedule_From}"
                                        FontSize="14"
                                        FontAttributes="Bold"
-                                       TextColor="{StaticResource TextPrimary}" />
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
                                 <Border Style="{StaticResource InputCard}" HeightRequest="50">
                                     <TimePicker Time="{Binding UnavailableFrom}"
                                                 Format="t"
                                                 BackgroundColor="Transparent"
-                                                TextColor="{StaticResource TextPrimary}" />
+                                                TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
                                 </Border>
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1" Spacing="6">
                                 <Label Text="{x:Static res:AppResources.Schedule_Until}"
                                        FontSize="14"
                                        FontAttributes="Bold"
-                                       TextColor="{StaticResource TextPrimary}" />
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
                                 <Border Style="{StaticResource InputCard}" HeightRequest="50">
                                     <TimePicker Time="{Binding UnavailableUntil}"
                                                 Format="t"
                                                 BackgroundColor="Transparent"
-                                                TextColor="{StaticResource TextPrimary}" />
+                                                TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
                                 </Border>
                             </VerticalStackLayout>
                         </Grid>
@@ -89,16 +89,16 @@
                         <Label Text="{x:Static res:AppResources.Schedule_AccessibilityTitle}"
                                FontSize="18"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource Primary}" />
+                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}" />
                         <Label Text="{x:Static res:AppResources.Schedule_AccessibilityBody}"
                                FontSize="14"
-                               TextColor="{StaticResource TextSecondary}" />
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
                     </VerticalStackLayout>
                 </Border>
 
                 <Label Text="{Binding SavedMessage}"
                        IsVisible="{Binding HasSavedMessage}"
-                       TextColor="{StaticResource SuccessGreen}"
+                       TextColor="{AppThemeBinding Light={StaticResource SuccessGreen}, Dark={StaticResource SuccessGreenDark}}"
                        FontSize="15"
                        FontAttributes="Bold"
                        HorizontalTextAlignment="Center" />

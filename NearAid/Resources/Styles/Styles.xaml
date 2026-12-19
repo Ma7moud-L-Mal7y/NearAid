@@ -421,8 +421,8 @@
     <Shadow x:Key="ButtonShadow" Brush="#250F172A" Offset="0,3" Radius="8" Opacity="0.18" />
 
     <Style x:Key="ElevatedCard" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource CardSurface}" />
-        <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource CardBorder}, Dark={StaticResource CardBorderDark}}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 20" />
         <Setter Property="Padding" Value="18" />
@@ -430,8 +430,8 @@
     </Style>
 
     <Style x:Key="InputCard" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource CardSurface}" />
-        <Setter Property="Stroke" Value="{StaticResource InputBorder}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource InputBorder}, Dark={StaticResource InputBorderDark}}" />
         <Setter Property="StrokeThickness" Value="1.5" />
         <Setter Property="StrokeShape" Value="RoundRectangle 14" />
         <Setter Property="HeightRequest" Value="56" />
@@ -440,8 +440,8 @@
 
     <Style x:Key="InputEntry" TargetType="Entry">
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-        <Setter Property="PlaceholderColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TextMuted}, Dark={StaticResource TextMutedDark}}" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
@@ -457,7 +457,7 @@
     </Style>
 
     <Style x:Key="SecondaryButton" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{StaticResource Secondary}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource SecondaryDark}}" />
         <Setter Property="TextColor" Value="White" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontAttributes" Value="Bold" />
@@ -466,8 +466,8 @@
     </Style>
 
     <Style x:Key="NeutralButton" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{StaticResource NeutralButtonBg}" />
-        <Setter Property="TextColor" Value="{StaticResource NeutralButtonText}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource NeutralButtonBg}, Dark={StaticResource NeutralButtonBgDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource NeutralButtonText}, Dark={StaticResource NeutralButtonTextDark}}" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="CornerRadius" Value="14" />

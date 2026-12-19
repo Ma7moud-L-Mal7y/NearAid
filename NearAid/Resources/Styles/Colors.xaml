@@ -8,30 +8,46 @@
     <!-- NearAid Emergency Medical Design System -->
     <Color x:Key="Primary">#C81E32</Color>
     <Color x:Key="PrimaryDark">#9E1424</Color>
+    <Color x:Key="PrimaryOnDark">#FF6B7A</Color>
     <Color x:Key="PrimaryDarkText">#FFFFFF</Color>
     <Color x:Key="PrimaryTint">#FFE4E6</Color>
+    <Color x:Key="PrimaryTintDark">#3B151D</Color>
     <Color x:Key="CoralAccent">#E63946</Color>
     <Color x:Key="Secondary">#1E293B</Color>
+    <Color x:Key="SecondaryDark">#334155</Color>
     <Color x:Key="SecondaryDarkText">#94A3B8</Color>
     <Color x:Key="Tertiary">#9E1424</Color>
 
     <Color x:Key="CanvasLight">#F4F6F9</Color>
+    <Color x:Key="CanvasDark">#0B1120</Color>
     <Color x:Key="CardSurface">#FFFFFF</Color>
+    <Color x:Key="CardSurfaceDark">#162032</Color>
     <Color x:Key="CardBorder">#E2E8F0</Color>
+    <Color x:Key="CardBorderDark">#293548</Color>
     <Color x:Key="InputBorder">#CBD5E1</Color>
+    <Color x:Key="InputBorderDark">#334155</Color>
 
     <Color x:Key="TextPrimary">#0F172A</Color>
+    <Color x:Key="TextPrimaryDark">#F8FAFC</Color>
     <Color x:Key="TextSecondary">#475569</Color>
+    <Color x:Key="TextSecondaryDark">#CBD5E1</Color>
     <Color x:Key="TextMuted">#64748B</Color>
+    <Color x:Key="TextMutedDark">#94A3B8</Color>
 
     <Color x:Key="SuccessGreen">#15803D</Color>
+    <Color x:Key="SuccessGreenDark">#4ADE80</Color>
     <Color x:Key="SuccessTint">#DCFCE7</Color>
+    <Color x:Key="SuccessTintDark">#143322</Color>
     <Color x:Key="UrgentOrange">#EA580C</Color>
     <Color x:Key="WarningBg">#FEF3C7</Color>
+    <Color x:Key="WarningBgDark">#33250B</Color>
     <Color x:Key="WarningBorder">#F59E0B</Color>
     <Color x:Key="WarningText">#92400E</Color>
+    <Color x:Key="WarningTextDark">#FCD34D</Color>
     <Color x:Key="NeutralButtonBg">#E2E8F0</Color>
+    <Color x:Key="NeutralButtonBgDark">#1E293B</Color>
     <Color x:Key="NeutralButtonText">#1E293B</Color>
+    <Color x:Key="NeutralButtonTextDark">#F1F5F9</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>

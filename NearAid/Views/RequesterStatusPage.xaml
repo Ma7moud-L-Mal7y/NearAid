@@ -6,7 +6,7 @@
              x:Class="NearAid.Views.RequesterStatusPage"
              x:DataType="vm:RequesterStatusViewModel"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource CanvasLight}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
@@ -44,7 +44,7 @@
                     <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
                         <ActivityIndicator IsRunning="{Binding IsWaiting}"
                                            IsVisible="{Binding IsWaiting}"
-                                           Color="{StaticResource Primary}"
+                                           Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                            WidthRequest="56"
                                            HeightRequest="56" />
 
@@ -56,22 +56,22 @@
                         <Label Text="{Binding StatusText}"
                                FontSize="28"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource Primary}"
+                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                HorizontalTextAlignment="Center"
                                SemanticProperties.HeadingLevel="Level1"
                                SemanticProperties.Description="{Binding StatusText, StringFormat='Live alert status: {0}'}" />
 
                         <Label Text="{Binding StatusDetail}"
                                FontSize="16"
-                               TextColor="{StaticResource TextSecondary}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
                                HorizontalTextAlignment="Center"
                                SemanticProperties.Description="{Binding StatusDetail}" />
                     </VerticalStackLayout>
                 </Border>
 
                 <!-- Live Map Card -->
-                <Border BackgroundColor="White"
-                        Stroke="{StaticResource CardBorder}"
+                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}"
+                        Stroke="{AppThemeBinding Light={StaticResource CardBorder}, Dark={StaticResource CardBorderDark}}"
                         StrokeThickness="1.5"
                         StrokeShape="RoundRectangle 22"
                         HeightRequest="240"
@@ -92,10 +92,10 @@
                     Command="{Binding CancelAlertCommand}" />
 
             <Button Text="{x:Static res:AppResources.Status_FalseAlarm}"
-                    BackgroundColor="White"
-                    BorderColor="{StaticResource Primary}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}"
+                    BorderColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                     BorderWidth="1.5"
-                    TextColor="{StaticResource Primary}"
+                    TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                     FontSize="16"
                     FontAttributes="Bold"
                     CornerRadius="14"
@@ -105,7 +105,7 @@
 
             <ActivityIndicator IsRunning="{Binding IsBusy}"
                                IsVisible="{Binding IsBusy}"
-                               Color="{StaticResource Primary}" />
+                               Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}" />
         </VerticalStackLayout>
 
     </Grid>

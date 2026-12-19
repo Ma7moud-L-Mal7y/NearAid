@@ -152,6 +152,11 @@ public static class AppResources
     public static string Medic_NoIncomingAlerts => Get(nameof(Medic_NoIncomingAlerts));
 
     public static string Settings_Title => Get(nameof(Settings_Title));
+    public static string Settings_Appearance => Get(nameof(Settings_Appearance));
+    public static string Settings_LightMode => Get(nameof(Settings_LightMode));
+    public static string Settings_DarkMode => Get(nameof(Settings_DarkMode));
+    public static string Settings_SwitchToDark => Get(nameof(Settings_SwitchToDark));
+    public static string Settings_SwitchToLight => Get(nameof(Settings_SwitchToLight));
     public static string Settings_Language => Get(nameof(Settings_Language));
     public static string Settings_LanguageArabic => Get(nameof(Settings_LanguageArabic));
     public static string Settings_EmergencyNumber => Get(nameof(Settings_EmergencyNumber));

@@ -4,7 +4,7 @@
              xmlns:res="clr-namespace:NearAid.Resources.Strings"
              x:Class="NearAid.Views.SignUpPage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource CanvasLight}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
 
     <Grid RowDefinitions="Auto,*">
 
@@ -82,7 +82,7 @@
 
                         <!-- Tactile Role Selector Buttons -->
                         <Label Text="{x:Static res:AppResources.SignUp_IAmA}"
-                               TextColor="{StaticResource TextPrimary}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
                                FontSize="16"
                                FontAttributes="Bold"
                                Margin="2,4,0,0" />
@@ -95,10 +95,10 @@
                                     CornerRadius="14"
                                     FontSize="16"
                                     FontAttributes="Bold"
-                                    BackgroundColor="White"
-                                    BorderColor="{StaticResource InputBorder}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}"
+                                    BorderColor="{AppThemeBinding Light={StaticResource InputBorder}, Dark={StaticResource InputBorderDark}}"
                                     BorderWidth="1.5"
-                                    TextColor="{StaticResource TextPrimary}">
+                                    TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button" Binding="{Binding IsRequester}" Value="True">
                                         <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
@@ -115,10 +115,10 @@
                                     CornerRadius="14"
                                     FontSize="16"
                                     FontAttributes="Bold"
-                                    BackgroundColor="White"
-                                    BorderColor="{StaticResource InputBorder}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}"
+                                    BorderColor="{AppThemeBinding Light={StaticResource InputBorder}, Dark={StaticResource InputBorderDark}}"
                                     BorderWidth="1.5"
-                                    TextColor="{StaticResource TextPrimary}">
+                                    TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button" Binding="{Binding IsMedic}" Value="True">
                                         <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
@@ -131,7 +131,7 @@
 
                         <Label Text="{Binding ErrorMessage}"
                                IsVisible="{Binding HasError}"
-                               TextColor="{StaticResource Primary}"
+                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                FontSize="14"
                                FontAttributes="Bold"
                                HorizontalTextAlignment="Center" />
@@ -144,7 +144,7 @@
 
                         <ActivityIndicator IsRunning="{Binding IsBusy}"
                                            IsVisible="{Binding IsBusy}"
-                                           Color="{StaticResource Primary}" />
+                                           Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -152,12 +152,12 @@
                 <Border Style="{StaticResource ElevatedCard}" Padding="16">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{x:Static res:AppResources.SignUp_AlreadyRegistered}"
-                               TextColor="{StaticResource TextSecondary}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
                                FontSize="15"
                                HorizontalTextAlignment="Center" />
                         <Button Text="{x:Static res:AppResources.SignUp_SignInLink}"
-                                BackgroundColor="{StaticResource PrimaryTint}"
-                                TextColor="{StaticResource Primary}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}"
+                                TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                 FontSize="16"
                                 FontAttributes="Bold"
                                 CornerRadius="14"

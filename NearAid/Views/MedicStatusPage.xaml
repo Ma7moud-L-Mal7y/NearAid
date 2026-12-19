@@ -7,7 +7,7 @@
              x:Class="NearAid.Views.MedicStatusPage"
              x:DataType="vm:MedicStatusViewModel"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource CanvasLight}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
     <ContentPage.Resources>
         <conv:InvertBoolConverter x:Key="InvertBool" />
     </ContentPage.Resources>
@@ -33,8 +33,8 @@
             <VerticalStackLayout Spacing="16" Padding="20">
 
                 <!-- Framed Map Card -->
-                <Border BackgroundColor="White"
-                        Stroke="{StaticResource CardBorder}"
+                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}"
+                        Stroke="{AppThemeBinding Light={StaticResource CardBorder}, Dark={StaticResource CardBorderDark}}"
                         StrokeThickness="1.5"
                         StrokeShape="RoundRectangle 22"
                         HeightRequest="240"
@@ -49,19 +49,19 @@
                         <Label Text="{Binding StatusText}"
                                FontSize="22"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource Primary}"
+                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                HorizontalTextAlignment="Center"
                                SemanticProperties.Description="{Binding StatusText, StringFormat='Current status: {0}'}" />
                         <Label Text="{Binding DistanceText}"
                                FontSize="17"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource TextPrimary}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
                                HorizontalTextAlignment="Center"
                                SemanticProperties.Description="{Binding DistanceText}" />
                         <Label Text="{Binding ActionMessage}"
                                IsVisible="{Binding HasActionMessage}"
                                FontSize="15"
-                               TextColor="{StaticResource TextSecondary}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
                                HorizontalTextAlignment="Center"
                                SemanticProperties.Description="{Binding ActionMessage}" />
                     </VerticalStackLayout>
@@ -77,10 +77,10 @@
                                 FontAttributes="Bold"
                                 CornerRadius="14"
                                 HeightRequest="50"
-                                BackgroundColor="White"
-                                BorderColor="{StaticResource InputBorder}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}"
+                                BorderColor="{AppThemeBinding Light={StaticResource InputBorder}, Dark={StaticResource InputBorderDark}}"
                                 BorderWidth="1.5"
-                                TextColor="{StaticResource TextPrimary}">
+                                TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}">
                             <Button.Triggers>
                                 <DataTrigger TargetType="Button" Binding="{Binding IsDrivingMode}" Value="True">
                                     <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
@@ -96,10 +96,10 @@
                                 FontAttributes="Bold"
                                 CornerRadius="14"
                                 HeightRequest="50"
-                                BackgroundColor="White"
-                                BorderColor="{StaticResource InputBorder}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}"
+                                BorderColor="{AppThemeBinding Light={StaticResource InputBorder}, Dark={StaticResource InputBorderDark}}"
                                 BorderWidth="1.5"
-                                TextColor="{StaticResource TextPrimary}">
+                                TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}">
                             <Button.Triggers>
                                 <DataTrigger TargetType="Button" Binding="{Binding IsWalkingMode}" Value="True">
                                     <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
@@ -117,8 +117,8 @@
                 </VerticalStackLayout>
 
                 <Border IsVisible="{Binding HasArrived}"
-                        BackgroundColor="{StaticResource SuccessTint}"
-                        Stroke="{StaticResource SuccessGreen}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SuccessTint}, Dark={StaticResource SuccessTintDark}}"
+                        Stroke="{AppThemeBinding Light={StaticResource SuccessGreen}, Dark={StaticResource SuccessGreenDark}}"
                         StrokeThickness="1.5"
                         StrokeShape="RoundRectangle 40"
                         WidthRequest="80"
@@ -127,7 +127,7 @@
                     <Label Text="✓"
                            FontSize="42"
                            FontAttributes="Bold"
-                           TextColor="{StaticResource SuccessGreen}"
+                           TextColor="{AppThemeBinding Light={StaticResource SuccessGreen}, Dark={StaticResource SuccessGreenDark}}"
                            HorizontalOptions="Center"
                            VerticalOptions="Center"
                            AutomationProperties.IsInAccessibleTree="False" />
@@ -160,10 +160,10 @@
                     Command="{Binding CloseAlertCommand}" />
 
             <Button Text="{x:Static res:AppResources.MedicStatus_CancelNoPenalty}"
-                    BackgroundColor="White"
-                    BorderColor="{StaticResource Primary}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}"
+                    BorderColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                     BorderWidth="1.5"
-                    TextColor="{StaticResource Primary}"
+                    TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                     FontSize="15"
                     FontAttributes="Bold"
                     CornerRadius="14"

@@ -6,7 +6,7 @@
              x:Class="NearAid.Views.MedicViewPage"
              x:DataType="vm:MedicViewViewModel"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource CanvasLight}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
@@ -89,7 +89,7 @@
                 <!-- Radar / Alert Monitor Card -->
                 <Border Style="{StaticResource ElevatedCard}" Padding="20">
                     <VerticalStackLayout Spacing="14" HorizontalOptions="Fill">
-                        <Border BackgroundColor="{StaticResource PrimaryTint}"
+                        <Border BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}"
                                 StrokeThickness="0"
                                 StrokeShape="RoundRectangle 36"
                                 WidthRequest="72"
@@ -102,14 +102,14 @@
                         </Border>
 
                         <Label Text="{x:Static res:AppResources.Medic_MapPlaceholder}"
-                               TextColor="{StaticResource TextPrimary}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
                                FontSize="18"
                                FontAttributes="Bold"
                                HorizontalTextAlignment="Center" />
 
                         <Label Text="{Binding ActionMessage}"
                                IsVisible="{Binding HasActionMessage}"
-                               TextColor="{StaticResource Primary}"
+                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                FontSize="15"
                                FontAttributes="Bold"
                                HorizontalTextAlignment="Center"
@@ -143,7 +143,7 @@
 
             <!-- High-Urgency Incoming Alert Card -->
             <Border IsVisible="{Binding HasAlert}"
-                    BackgroundColor="White"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}"
                     Stroke="{StaticResource Primary}"
                     StrokeThickness="2.5"
                     StrokeShape="RoundRectangle 26"
@@ -174,16 +174,16 @@
                         <Label Text="{Binding AlertTypeLabel}"
                                FontSize="24"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource Primary}"
+                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                HorizontalTextAlignment="Center"
                                SemanticProperties.Description="{Binding AlertTypeLabel}" />
 
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
-                            <Border Grid.Column="0" BackgroundColor="{StaticResource CanvasLight}" Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="12,10">
-                                <Label Text="{Binding AlertDistance}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding AlertDistance, StringFormat='Distance {0}'}" />
+                            <Border Grid.Column="0" BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}" Stroke="{AppThemeBinding Light={StaticResource CardBorder}, Dark={StaticResource CardBorderDark}}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="12,10">
+                                <Label Text="{Binding AlertDistance}" FontSize="18" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding AlertDistance, StringFormat='Distance {0}'}" />
                             </Border>
-                            <Border Grid.Column="1" BackgroundColor="{StaticResource CanvasLight}" Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="12,10">
-                                <Label Text="{Binding AlertElapsed}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding AlertElapsed, StringFormat='Alert elapsed time {0}'}" />
+                            <Border Grid.Column="1" BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}" Stroke="{AppThemeBinding Light={StaticResource CardBorder}, Dark={StaticResource CardBorderDark}}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="12,10">
+                                <Label Text="{Binding AlertElapsed}" FontSize="18" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" HorizontalTextAlignment="Center" SemanticProperties.Description="{Binding AlertElapsed, StringFormat='Alert elapsed time {0}'}" />
                             </Border>
                         </Grid>
                     </VerticalStackLayout>

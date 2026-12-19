@@ -4,7 +4,7 @@
              xmlns:res="clr-namespace:NearAid.Resources.Strings"
              x:Class="NearAid.Views.ProfilePage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource CanvasLight}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
 
     <Grid RowDefinitions="Auto,*">
 
@@ -79,11 +79,11 @@
                                 <Label Text="{x:Static res:AppResources.Profile_Title}"
                                        FontSize="24"
                                        FontAttributes="Bold"
-                                       TextColor="{StaticResource TextPrimary}" />
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
                                 <Label Text="{Binding AccountBadgeText}"
                                        FontSize="14"
                                        FontAttributes="Bold"
-                                       TextColor="{StaticResource Primary}" />
+                                       TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}" />
                             </VerticalStackLayout>
                         </Grid>
 
@@ -97,8 +97,8 @@
                             <Button Grid.Column="1"
                                     Text="{x:Static res:AppResources.Profile_SignOut}"
                                     Command="{Binding SignOutCommand}"
-                                    BackgroundColor="{StaticResource PrimaryTint}"
-                                    TextColor="{StaticResource Primary}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}"
+                                    TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                     FontSize="15"
                                     FontAttributes="Bold"
                                     CornerRadius="14"
@@ -121,7 +121,7 @@
                             <Label Text="{x:Static res:AppResources.Profile_Available}"
                                    FontSize="20"
                                    FontAttributes="Bold"
-                                   TextColor="{StaticResource TextPrimary}"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
                                    VerticalOptions="Center" />
                             <Switch Grid.Column="1"
                                     IsToggled="{Binding IsAvailable}"
@@ -133,10 +133,10 @@
                                IsVisible="{Binding HasAvailableUntil}"
                                FontSize="15"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource SuccessGreen}" />
+                               TextColor="{AppThemeBinding Light={StaticResource SuccessGreen}, Dark={StaticResource SuccessGreenDark}}" />
                         <Label Text="{Binding ErrorMessage}"
                                IsVisible="{Binding HasError}"
-                               TextColor="{StaticResource Primary}"
+                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                FontSize="14" />
                     </VerticalStackLayout>
                 </Border>
@@ -147,10 +147,10 @@
                         <Label Text="{x:Static res:AppResources.Profile_AddCertifications}"
                                FontSize="19"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource TextPrimary}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
                                SemanticProperties.HeadingLevel="Level2" />
                         <Label Text="{x:Static res:AppResources.Profile_UploadHint}"
-                               TextColor="{StaticResource TextSecondary}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
                                FontSize="14" />
                         <Button Text="{x:Static res:AppResources.Profile_AddCertifications}"
                                 Command="{Binding AddCertificationCommand}"
@@ -164,7 +164,7 @@
                 <Border Style="{StaticResource ElevatedCard}">
                     <Grid ColumnDefinitions="48,*" ColumnSpacing="14">
                         <Border Grid.Column="0"
-                                BackgroundColor="{StaticResource PrimaryTint}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}"
                                 StrokeThickness="0"
                                 StrokeShape="RoundRectangle 14"
                                 WidthRequest="48"
@@ -173,7 +173,7 @@
                                 AutomationProperties.IsInAccessibleTree="False">
                             <Label Text="✉"
                                    FontSize="22"
-                                   TextColor="{StaticResource Primary}"
+                                   TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                    HorizontalOptions="Center"
                                    VerticalOptions="Center" />
                         </Border>
@@ -181,11 +181,11 @@
                             <Label Text="{x:Static res:AppResources.Field_Email}"
                                    FontSize="13"
                                    FontAttributes="Bold"
-                                   TextColor="{StaticResource TextMuted}" />
+                                   TextColor="{AppThemeBinding Light={StaticResource TextMuted}, Dark={StaticResource TextMutedDark}}" />
                             <Label Text="{Binding UserEmail}"
                                    FontSize="17"
                                    FontAttributes="Bold"
-                                   TextColor="{StaticResource TextPrimary}" />
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
                         </VerticalStackLayout>
                     </Grid>
                 </Border>

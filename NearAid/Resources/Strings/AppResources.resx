@@ -136,6 +136,11 @@
   <data name="Medic_CheckAlerts" xml:space="preserve"><value>Check for incoming alerts</value></data>
 
   <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Settings_LightMode" xml:space="preserve"><value>Light mode</value></data>
+  <data name="Settings_DarkMode" xml:space="preserve"><value>Dark mode</value></data>
+  <data name="Settings_SwitchToDark" xml:space="preserve"><value>Switch to Dark</value></data>
+  <data name="Settings_SwitchToLight" xml:space="preserve"><value>Switch to Light</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Settings_LanguageArabic" xml:space="preserve"><value>Arabic Interface (RTL)</value></data>
   <data name="Settings_EmergencyNumber" xml:space="preserve"><value>Emergency Call Number</value></data>

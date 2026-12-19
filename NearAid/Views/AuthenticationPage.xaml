@@ -4,7 +4,7 @@
              xmlns:res="clr-namespace:NearAid.Resources.Strings"
              x:Class="NearAid.Views.AuthenticationPage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource CanvasLight}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
@@ -40,8 +40,8 @@
             <VerticalStackLayout Padding="20" Spacing="14">
 
                 <!-- Hero Verification Badge -->
-                <Border BackgroundColor="{StaticResource PrimaryTint}"
-                        Stroke="{StaticResource Primary}"
+                <Border BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}"
+                        Stroke="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                         StrokeThickness="2"
                         StrokeShape="RoundRectangle 50"
                         WidthRequest="100"
@@ -58,14 +58,14 @@
                 <!-- Scan ID -->
                 <Border Style="{StaticResource ElevatedCard}" Padding="16">
                     <Grid ColumnDefinitions="48,*,Auto" ColumnSpacing="12">
-                        <Border Grid.Column="0" BackgroundColor="{StaticResource PrimaryTint}" StrokeThickness="0" StrokeShape="RoundRectangle 14" WidthRequest="48" HeightRequest="48" AutomationProperties.IsInAccessibleTree="False">
+                        <Border Grid.Column="0" BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}" StrokeThickness="0" StrokeShape="RoundRectangle 14" WidthRequest="48" HeightRequest="48" AutomationProperties.IsInAccessibleTree="False">
                             <Label Text="🪪" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                         <Label Grid.Column="1"
                                Text="{x:Static res:AppResources.Auth_ScanId}"
                                FontSize="18"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource TextPrimary}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
                                VerticalOptions="Center" />
                         <Button Grid.Column="2"
                                 Text="+"
@@ -85,14 +85,14 @@
                 <!-- Certifications -->
                 <Border Style="{StaticResource ElevatedCard}" Padding="16">
                     <Grid ColumnDefinitions="48,*,Auto" ColumnSpacing="12">
-                        <Border Grid.Column="0" BackgroundColor="{StaticResource PrimaryTint}" StrokeThickness="0" StrokeShape="RoundRectangle 14" WidthRequest="48" HeightRequest="48" AutomationProperties.IsInAccessibleTree="False">
+                        <Border Grid.Column="0" BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}" StrokeThickness="0" StrokeShape="RoundRectangle 14" WidthRequest="48" HeightRequest="48" AutomationProperties.IsInAccessibleTree="False">
                             <Label Text="📜" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                         <Label Grid.Column="1"
                                Text="{x:Static res:AppResources.Auth_Certifications}"
                                FontSize="18"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource TextPrimary}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
                                VerticalOptions="Center" />
                         <Button Grid.Column="2"
                                 Text="+"
@@ -111,14 +111,14 @@
 
                 <Label Text="{Binding ErrorMessage}"
                        IsVisible="{Binding HasError}"
-                       TextColor="{StaticResource Primary}"
+                       TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                        FontSize="15"
                        FontAttributes="Bold"
                        HorizontalTextAlignment="Center" />
 
                 <ActivityIndicator IsRunning="{Binding IsBusy}"
                                    IsVisible="{Binding IsBusy}"
-                                   Color="{StaticResource Primary}" />
+                                   Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}" />
             </VerticalStackLayout>
         </ScrollView>
 

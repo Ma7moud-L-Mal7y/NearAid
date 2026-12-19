@@ -4,7 +4,7 @@
              xmlns:res="clr-namespace:NearAid.Resources.Strings"
              x:Class="NearAid.Views.SignInPage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource CanvasLight}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
 
     <Grid RowDefinitions="Auto,*">
 
@@ -76,7 +76,7 @@
 
                         <Label Text="{Binding ErrorMessage}"
                                IsVisible="{Binding HasError}"
-                               TextColor="{StaticResource Primary}"
+                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                FontSize="14"
                                FontAttributes="Bold"
                                HorizontalTextAlignment="Center" />
@@ -89,7 +89,7 @@
 
                         <ActivityIndicator IsRunning="{Binding IsBusy}"
                                            IsVisible="{Binding IsBusy}"
-                                           Color="{StaticResource Primary}" />
+                                           Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -97,12 +97,12 @@
                 <Border Style="{StaticResource ElevatedCard}" Padding="16">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{x:Static res:AppResources.SignIn_NoAccount}"
-                               TextColor="{StaticResource TextSecondary}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
                                FontSize="15"
                                HorizontalTextAlignment="Center" />
                         <Button Text="{x:Static res:AppResources.SignIn_SignUpLink}"
-                                BackgroundColor="{StaticResource PrimaryTint}"
-                                TextColor="{StaticResource Primary}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}"
+                                TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                                 FontSize="16"
                                 FontAttributes="Bold"
                                 CornerRadius="14"

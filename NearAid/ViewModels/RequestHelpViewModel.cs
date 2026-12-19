@@ -47,9 +47,17 @@ public partial class RequestHelpViewModel : ObservableObject
     public Color UnconsciousBorderColor => TypeBorderColor("Unconscious");
     public Color OtherBorderColor => TypeBorderColor("Other");
 
-    private Color TypeColor(string type) => SelectedType == type ? Color.FromArgb("#C81E32") : Color.FromArgb("#FFFFFF");
-    private Color TypeTextColor(string type) => SelectedType == type ? Colors.White : Color.FromArgb("#0F172A");
-    private Color TypeBorderColor(string type) => SelectedType == type ? Color.FromArgb("#9E1424") : Color.FromArgb("#CBD5E1");
+    private Color TypeColor(string type) => SelectedType == type
+        ? Color.FromArgb("#C81E32")
+        : (ThemeService.IsDarkMode ? Color.FromArgb("#162032") : Color.FromArgb("#FFFFFF"));
+
+    private Color TypeTextColor(string type) => SelectedType == type
+        ? Colors.White
+        : (ThemeService.IsDarkMode ? Color.FromArgb("#F8FAFC") : Color.FromArgb("#0F172A"));
+
+    private Color TypeBorderColor(string type) => SelectedType == type
+        ? Color.FromArgb("#9E1424")
+        : (ThemeService.IsDarkMode ? Color.FromArgb("#334155") : Color.FromArgb("#CBD5E1"));
 
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(CanRequest));
     partial void OnSelectedTypeChanged(string value)

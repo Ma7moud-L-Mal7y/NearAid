@@ -6,7 +6,7 @@
              x:Class="NearAid.Views.RequestHelpPage"
              x:DataType="vm:RequestHelpViewModel"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource CanvasLight}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
@@ -36,7 +36,7 @@
             <VerticalStackLayout Padding="20" Spacing="16">
 
                 <!-- Call Ambulance Banner Card -->
-                <Border BackgroundColor="{StaticResource WarningBg}"
+                <Border BackgroundColor="{AppThemeBinding Light={StaticResource WarningBg}, Dark={StaticResource WarningBgDark}}"
                         Stroke="{StaticResource WarningBorder}"
                         StrokeThickness="1.5"
                         StrokeShape="RoundRectangle 18"
@@ -46,10 +46,10 @@
                         <Label Text="{x:Static res:AppResources.Status_CallAmbulanceNotice}"
                                FontSize="17"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource WarningText}" />
+                               TextColor="{AppThemeBinding Light={StaticResource WarningText}, Dark={StaticResource WarningTextDark}}" />
                         <Label Text="{x:Static res:AppResources.Request_CallNoticeDetail}"
                                FontSize="14"
-                               TextColor="{StaticResource TextSecondary}" />
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
                         <Button Text="{Binding CallAmbulanceButtonText}"
                                 Command="{Binding CallAmbulanceCommand}"
                                 BackgroundColor="{StaticResource UrgentOrange}"
@@ -68,10 +68,10 @@
                         <Label Text="{x:Static res:AppResources.Request_DisclaimerTitle}"
                                FontSize="18"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource Primary}" />
+                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}" />
                         <Label Text="{x:Static res:AppResources.Request_DisclaimerBody}"
                                FontSize="14"
-                               TextColor="{StaticResource TextSecondary}" />
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
                         <Button Text="{x:Static res:AppResources.Request_AcceptDisclaimer}"
                                 Command="{Binding AcceptConsentCommand}"
                                 Style="{StaticResource PrimaryButton}"
@@ -83,7 +83,7 @@
                 <Label Text="{x:Static res:AppResources.Request_EmergencyType}"
                        FontSize="19"
                        FontAttributes="Bold"
-                       TextColor="{StaticResource TextPrimary}"
+                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
                        Margin="4,4,0,0" />
 
                 <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
@@ -142,14 +142,14 @@
 
                 <Label Text="{Binding StatusMessage}"
                        IsVisible="{Binding HasStatusMessage}"
-                       TextColor="{StaticResource Primary}"
+                       TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}"
                        FontSize="15"
                        FontAttributes="Bold"
                        HorizontalTextAlignment="Center" />
 
                 <ActivityIndicator IsRunning="{Binding IsBusy}"
                                    IsVisible="{Binding IsBusy}"
-                                   Color="{StaticResource Primary}" />
+                                   Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryOnDark}}" />
             </VerticalStackLayout>
         </ScrollView>
 

@@ -17,6 +17,7 @@ public partial class SettingsViewModel : ObservableObject
         _notificationsEnabled = Preferences.Default.Get("notifications_enabled", true);
         _soundEnabled = Preferences.Default.Get("sound_enabled", true);
         _isArabic = LocalizationService.IsArabic;
+        _isDarkMode = ThemeService.IsDarkMode;
         _serverUrl = ApiConfig.CustomBaseUrl ?? string.Empty;
         _initializing = false;
     }
@@ -25,9 +26,23 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _notificationsEnabled;
     [ObservableProperty] private bool _soundEnabled;
     [ObservableProperty] private bool _isArabic;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CurrentThemeLabel))]
+    [NotifyPropertyChangedFor(nameof(ThemeToggleButtonText))]
+    private bool _isDarkMode;
     [ObservableProperty] private string _serverUrl;
     [ObservableProperty] private string _savedMessage = string.Empty;
     [ObservableProperty] private string _errorMessage = string.Empty;
+
+    public string CurrentThemeLabel => IsDarkMode ? AppResources.Settings_DarkMode : AppResources.Settings_LightMode;
+    public string ThemeToggleButtonText => IsDarkMode ? AppResources.Settings_SwitchToLight : AppResources.Settings_SwitchToDark;
+
+    [RelayCommand]
+    private void ToggleTheme()
+    {
+        ThemeService.ToggleTheme();
+        IsDarkMode = ThemeService.IsDarkMode;
+    }
 
     public bool HasSavedMessage => !string.IsNullOrWhiteSpace(SavedMessage);
     partial void OnSavedMessageChanged(string value) => OnPropertyChanged(nameof(HasSavedMessage));
