@@ -163,6 +163,7 @@
   <data name="Profile_UploadHint" xml:space="preserve"><value>Upload your ID and certifications so an admin can verify your account.</value></data>
 
   <data name="MedicStatus_Navigate" xml:space="preserve"><value>Open in Maps</value></data>
+  <data name="MedicStatus_RefreshRoute" xml:space="preserve"><value>Center route</value></data>
   <data name="MedicStatus_Walk" xml:space="preserve"><value>Walk</value></data>
   <data name="MedicStatus_Drive" xml:space="preserve"><value>Drive</value></data>
   <data name="MedicStatus_LocationUnavailable" xml:space="preserve"><value>Requester location is not available yet.</value></data>

@@ -37,7 +37,7 @@
                         Stroke="{AppThemeBinding Light={StaticResource CardBorder}, Dark={StaticResource CardBorderDark}}"
                         StrokeThickness="1.5"
                         StrokeShape="RoundRectangle 22"
-                        HeightRequest="240"
+                        HeightRequest="300"
                         Padding="0"
                         Shadow="{StaticResource CardShadow}">
                     <ContentView x:Name="MapHost" />
@@ -110,10 +110,21 @@
                         </Button>
                     </Grid>
 
+                    <Button Text="{x:Static res:AppResources.MedicStatus_RefreshRoute}"
+                            Command="{Binding RefreshRouteCommand}"
+                            Style="{StaticResource SecondaryButton}"
+                            HeightRequest="52" />
+
                     <Button Text="{x:Static res:AppResources.MedicStatus_Navigate}"
                             Command="{Binding OpenInMapsCommand}"
-                            Style="{StaticResource SecondaryButton}"
-                            HeightRequest="54" />
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}"
+                            BorderColor="{AppThemeBinding Light={StaticResource InputBorder}, Dark={StaticResource InputBorderDark}}"
+                            BorderWidth="1.5"
+                            TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
+                            FontSize="15"
+                            FontAttributes="Bold"
+                            CornerRadius="14"
+                            HeightRequest="46" />
                 </VerticalStackLayout>
 
                 <Border IsVisible="{Binding HasArrived}"
