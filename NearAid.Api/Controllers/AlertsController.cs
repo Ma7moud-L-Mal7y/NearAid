@@ -146,12 +146,23 @@ public class AlertsController : ControllerBase
     }
 
     [HttpPost("{id:int}/cancel")]
-    [Authorize(Roles = AppRoles.Requester)]
+    [Authorize(Roles = $"{AppRoles.Requester},{AppRoles.Medic}")]
     public async Task<ActionResult<AlertResponse>> Cancel(int id, CancelAlertRequest? request, CancellationToken ct)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userId))
             return Unauthorized();
+
+        if (User.IsInRole(AppRoles.Medic))
+        {
+            var (medicFound, medicAllowed, medicResponse) = await _lifecycle.MedicCancelAlertAsync(
+                id, userId, request?.Reason, ct);
+
+            if (!medicFound)
+                return NotFound();
+
+            return !medicAllowed ? Forbid() : Ok(medicResponse);
+        }
 
         var status = request?.IsFalseAlarm == true ? AlertStatus.FalseAlarm : AlertStatus.Cancelled;
         var (found, allowed, response) = await _lifecycle.CloseAndDeleteLocationAsync(

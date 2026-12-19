@@ -82,5 +82,6 @@ public class AlertStatusEvent
     public string Status { get; set; } = string.Empty;
     public string? MedicName { get; set; }
     public string? UpdatedBy { get; set; }
+    public string? Reason { get; set; }
     public DateTime Timestamp { get; set; }
 }

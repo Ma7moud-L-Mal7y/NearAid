@@ -281,6 +281,71 @@ public class AlertLifecycleService
         return (true, true, ToResponse(alert, userId, []));
     }
 
+    /// <summary>
+    /// Handles cancellation by the accepted medic (no penalty): keeps the emergency active
+    /// with its location intact, marks the cancelling medic as declined, resets status to Searching,
+    /// and notifies the requester that the search has resumed.
+    /// </summary>
+    public async Task<(bool Found, bool Allowed, AlertResponse? Response)> MedicCancelAlertAsync(
+        int alertId,
+        string medicUserId,
+        string? reason,
+        CancellationToken ct = default)
+    {
+        var alert = await _db.EmergencyAlerts
+            .Include(a => a.AcceptedMedic)
+            .FirstOrDefaultAsync(a => a.Id == alertId, ct);
+
+        if (alert is null)
+            return (false, false, null);
+
+        if (alert.AcceptedMedicId != medicUserId)
+            return (true, false, null);
+
+        if (alert.Status is AlertStatus.Closed or AlertStatus.Cancelled or AlertStatus.FalseAlarm)
+            return (true, true, ToResponse(alert, medicUserId, []));
+
+        var now = DateTime.UtcNow;
+        var previousMedicName = alert.AcceptedMedic?.FullName;
+
+        alert.Status = AlertStatus.Searching;
+        alert.AcceptedMedicId = null;
+        alert.AcceptedMedic = null;
+        alert.AcceptedAt = null;
+        alert.LastExpandedAt = now;
+
+        var recipient = await _db.AlertRecipients
+            .FirstOrDefaultAsync(r => r.AlertId == alertId && r.MedicUserId == medicUserId, ct);
+
+        if (recipient is null)
+        {
+            _db.AlertRecipients.Add(new AlertRecipient
+            {
+                AlertId = alertId,
+                MedicUserId = medicUserId,
+                SearchStep = alert.SearchStep,
+                DistanceMeters = 0,
+                NotifiedAt = now,
+                Response = AlertRecipientResponse.Declined,
+                RespondedAt = now
+            });
+        }
+        else
+        {
+            recipient.Response = AlertRecipientResponse.Declined;
+            recipient.RespondedAt = now;
+        }
+
+        await _db.SaveChangesAsync(ct);
+
+        if (_notifier is not null)
+        {
+            await _notifier.NotifyMedicCancelledAsync(alert, previousMedicName, medicUserId, ct);
+        }
+
+        return (true, true, ToResponse(alert, medicUserId, []));
+    }
+
     public async Task<AlertResponse?> GetAlertAsync(int alertId, string viewerUserId, CancellationToken ct = default)
     {
         var alert = await _db.EmergencyAlerts

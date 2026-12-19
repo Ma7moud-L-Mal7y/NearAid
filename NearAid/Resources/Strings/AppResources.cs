@@ -110,6 +110,8 @@ public static class AppResources
     public static string Status_CallAmbulance => Get(nameof(Status_CallAmbulance));
     public static string Status_Searching => Get(nameof(Status_Searching));
     public static string Status_SearchingDetail => Get(nameof(Status_SearchingDetail));
+    public static string Status_MedicCancelled => Get(nameof(Status_MedicCancelled));
+    public static string Status_MedicCancelledDetail => Get(nameof(Status_MedicCancelledDetail));
     public static string Status_Accepted => Get(nameof(Status_Accepted));
     public static string Status_AcceptedDetail => Get(nameof(Status_AcceptedDetail));
     public static string Status_EnRoute => Get(nameof(Status_EnRoute));

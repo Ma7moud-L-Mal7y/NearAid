@@ -14,6 +14,7 @@ public partial class RequesterStatusViewModel : ObservableObject
     private readonly ISignalRService _signalR;
     private readonly IAlertService _alerts;
     private readonly IDialogService _dialogs;
+    private bool _wasMedicCancelled;
 
     public RequesterStatusViewModel(INavigationService navigation, ISignalRService signalR, IAlertService alerts, IDialogService dialogs)
     {
@@ -25,6 +26,7 @@ public partial class RequesterStatusViewModel : ObservableObject
         _statusDetail = AppResources.Status_SearchingDetail;
         _statusIcon = "⏳";
         _signalR.OnAlertStatusChanged += HandleAlertStatusChanged;
+        _signalR.OnReconnected += HandleSignalRReconnected;
         _alerts.AlertChanged += HandleAlertChanged;
     }
 
@@ -57,12 +59,29 @@ public partial class RequesterStatusViewModel : ObservableObject
     private async Task RefreshAsync()
     {
         if (AlertId <= 0) return;
-        var alert = await _alerts.GetAlertAsync(AlertId);
-        if (alert is not null)
+        if (_signalR.IsConnected)
         {
-            ApplyStatus(alert.Status, alert.AcceptedMedicName);
-            UpdateCoordinates(alert.RequesterLat, alert.RequesterLon);
+            try { await _signalR.JoinAlertAsync(AlertId.ToString()); } catch { }
         }
+        try
+        {
+            var alert = await _alerts.GetAlertAsync(AlertId);
+            if (alert is not null)
+            {
+                ApplyStatus(alert.Status, alert.AcceptedMedicName);
+                UpdateCoordinates(alert.RequesterLat, alert.RequesterLon);
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[RequesterStatus] RefreshAsync failed: {ex.Message}");
+        }
+    }
+
+    private void HandleSignalRReconnected(string? connectionId)
+    {
+        if (AlertId > 0)
+            _ = RefreshAsync();
     }
 
     private void HandleAlertChanged(Shared.DTOs.AlertResponse alert)
@@ -86,10 +105,11 @@ public partial class RequesterStatusViewModel : ObservableObject
     private void HandleAlertStatusChanged(AlertStatusEvent evt)
     {
         if (!string.Equals(evt.AlertId, AlertId.ToString(), StringComparison.OrdinalIgnoreCase)) return;
+        var medicCancelled = string.Equals(evt.Reason, "MedicCancelled", StringComparison.OrdinalIgnoreCase);
         RunOnMain(() =>
         {
             if (Enum.TryParse<AlertStatus>(evt.Status, true, out var status))
-                ApplyStatus(status, evt.MedicName);
+                ApplyStatus(status, evt.MedicName, medicCancelled);
         });
     }
 
@@ -106,29 +126,44 @@ public partial class RequesterStatusViewModel : ObservableObject
         }
     }
 
-    private void ApplyStatus(AlertStatus status, string? medicName)
+    private void ApplyStatus(AlertStatus status, string? medicName, bool medicCancelled = false)
     {
         var name = string.IsNullOrWhiteSpace(medicName) ? AppResources.Status_MedicDefaultName : medicName;
         switch (status)
         {
             case AlertStatus.Created:
             case AlertStatus.Searching:
+            case AlertStatus.Notified:
+                var justLostMedic = medicCancelled || IsMedicOnWay;
+                if (justLostMedic)
+                {
+                    _wasMedicCancelled = true;
+                    FeedbackService.RequesterStatusUpdate();
+                }
+
                 IsWaiting = true; IsMedicOnWay = false; HasArrived = false;
-                StatusIcon = "⏳"; StatusText = AppResources.Status_Searching; StatusDetail = AppResources.Status_SearchingDetail; break;
+                StatusIcon = "⏳";
+                StatusText = _wasMedicCancelled ? AppResources.Status_MedicCancelled : AppResources.Status_Searching;
+                StatusDetail = _wasMedicCancelled ? AppResources.Status_MedicCancelledDetail : AppResources.Status_SearchingDetail;
+                break;
             case AlertStatus.Accepted:
+                _wasMedicCancelled = false;
                 IsWaiting = false; IsMedicOnWay = true; HasArrived = false;
                 StatusIcon = "✅"; StatusText = AppResources.Status_Accepted; StatusDetail = string.Format(AppResources.Status_AcceptedDetail, name);
                 FeedbackService.RequesterStatusUpdate(); break;
             case AlertStatus.EnRoute:
+                _wasMedicCancelled = false;
                 IsWaiting = false; IsMedicOnWay = true; HasArrived = false;
                 StatusIcon = "🚑"; StatusText = AppResources.Status_EnRoute; StatusDetail = string.Format(AppResources.Status_EnRouteDetail, name); break;
             case AlertStatus.Arrived:
+                _wasMedicCancelled = false;
                 IsWaiting = false; IsMedicOnWay = false; HasArrived = true;
                 StatusIcon = "📍"; StatusText = AppResources.Status_Arrived; StatusDetail = AppResources.Status_ArrivedDetail;
                 FeedbackService.RequesterStatusUpdate(); break;
             case AlertStatus.Closed:
             case AlertStatus.Cancelled:
             case AlertStatus.FalseAlarm:
+                _wasMedicCancelled = false;
                 IsWaiting = false; IsMedicOnWay = false; HasArrived = false;
                 StatusIcon = "ℹ️"; StatusText = AppResources.Status_Closed; StatusDetail = AppResources.Status_ClosedDetail; break;
         }

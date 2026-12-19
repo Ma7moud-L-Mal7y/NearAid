@@ -95,6 +95,8 @@
   <data name="Status_CallAmbulance" xml:space="preserve"><value>Call ambulance</value></data>
   <data name="Status_Searching" xml:space="preserve"><value>Searching for medics…</value></data>
   <data name="Status_SearchingDetail" xml:space="preserve"><value>Looking for verified medics near you</value></data>
+  <data name="Status_MedicCancelled" xml:space="preserve"><value>Medic cancelled — searching again</value></data>
+  <data name="Status_MedicCancelledDetail" xml:space="preserve"><value>Your medic had to cancel. Searching for another nearby medic.</value></data>
   <data name="Status_Accepted" xml:space="preserve"><value>Medic found!</value></data>
   <data name="Status_AcceptedDetail" xml:space="preserve"><value>{0} has accepted your alert</value></data>
   <data name="Status_EnRoute" xml:space="preserve"><value>En route</value></data>

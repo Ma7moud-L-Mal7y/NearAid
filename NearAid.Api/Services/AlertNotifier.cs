@@ -152,4 +152,45 @@ public class AlertNotifier
             },
             highPriority: alert.Status is AlertStatus.Accepted or AlertStatus.Arrived);
     }
+
+    /// <summary>
+    /// Notifies the requester via SignalR (alert group + direct user) and high-priority FCM
+    /// when the accepted medic cancels and the system resumes searching for another medic.
+    /// </summary>
+    public async Task NotifyMedicCancelledAsync(
+        EmergencyAlert alert,
+        string? previousMedicName,
+        string medicUserId,
+        CancellationToken ct = default)
+    {
+        var payload = new
+        {
+            AlertId = alert.Id.ToString(),
+            Status = alert.Status.ToString(),
+            MedicName = (string?)null,
+            UpdatedBy = medicUserId,
+            Reason = "MedicCancelled",
+            Timestamp = DateTime.UtcNow
+        };
+
+        await _hub.Clients.Group($"alert-{alert.Id}")
+            .SendAsync("AlertStatusChanged", payload, ct);
+
+        await _hub.Clients.User(alert.RequesterId)
+            .SendAsync("AlertStatusChanged", payload, ct);
+
+        await _fcm.SendToUserAsync(
+            alert.RequesterId,
+            "Medic Cancelled",
+            $"{previousMedicName ?? "Your medic"} had to cancel. Searching for another nearby medic.",
+            new Dictionary<string, string>
+            {
+                ["type"] = "alert_status",
+                ["alertId"] = alert.Id.ToString(),
+                ["status"] = alert.Status.ToString(),
+                ["reason"] = "MedicCancelled",
+                ["medicName"] = string.Empty
+            },
+            highPriority: true);
+    }
 }
