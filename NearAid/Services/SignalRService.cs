@@ -78,6 +78,8 @@ public class SignalRService : ISignalRService, IAsyncDisposable
                             payload.TryGetProperty("medicName", out var mn2) ? mn2.GetString() : null,
                 UpdatedBy = payload.TryGetProperty("UpdatedBy", out var u) ? u.GetString() :
                             payload.TryGetProperty("updatedBy", out var u2) ? u2.GetString() : null,
+                Reason = payload.TryGetProperty("Reason", out var rs) ? rs.GetString() :
+                         payload.TryGetProperty("reason", out var rs2) ? rs2.GetString() : null,
                 Timestamp = payload.TryGetProperty("Timestamp", out var t) && t.TryGetDateTime(out var dt)
                     ? dt : DateTime.UtcNow
             };

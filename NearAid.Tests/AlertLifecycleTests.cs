@@ -157,6 +157,92 @@ public class AlertLifecycleTests
         Assert.Null(availOff.AvailableUntilUtc);
     }
 
+    [Fact]
+    public async Task MedicCancel_ReopensAlertForSearch_PreservesLocation_AndNotifiesRequester()
+    {
+        var (provider, db, config, _) = TestHelpers.CreateTestServices();
+        var userManager = provider.GetRequiredService<UserManager<ApplicationUser>>();
+        var requester = await CreateUserAsync(userManager, "req-mc@test.com", "Requester MC", AppRoles.Requester);
+        var medic = await CreateUserAsync(userManager, "med-mc@test.com", "Medic MC", AppRoles.Medic);
+
+        var fakeHub = new SignalRDeliveryTests.FakeHubContext();
+        var fcm = new FcmNotificationService(db, NullLogger<FcmNotificationService>.Instance, config);
+        var notifier = new AlertNotifier(fcm, fakeHub, NullLogger<AlertNotifier>.Instance);
+        var lifecycle = new AlertLifecycleService(db, new MedicMatchingService(db), notifier);
+
+        var created = await lifecycle.CreateAlertAsync(requester.Id, 30.0444, 31.2357, "Injury");
+        var (_, accepted, _, _) = await lifecycle.AcceptAlertAsync(created.AlertId, medic.Id);
+        Assert.True(accepted);
+
+        fakeHub.SentMessages.Clear();
+
+        // Medic cancels via AlertsController.Cancel
+        var controller = new AlertsController(lifecycle);
+        TestHelpers.SetUser(controller, medic.Id, medic.Email!, AppRoles.Medic);
+
+        var cancelResult = await controller.Cancel(
+            created.AlertId,
+            new CancelAlertRequest { Reason = "Cancelled by medic (no penalty)" },
+            CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(cancelResult.Result);
+        var response = Assert.IsType<AlertResponse>(ok.Value);
+        Assert.Equal(AlertStatus.Searching, response.Status);
+        Assert.Null(response.AcceptedMedicId);
+        Assert.False(response.IsLocationDeleted);
+
+        // Location is preserved in DB for the ongoing emergency
+        var dbAlert = await db.EmergencyAlerts.SingleAsync(a => a.Id == created.AlertId);
+        Assert.NotNull(dbAlert.Location);
+        Assert.Null(dbAlert.AcceptedMedicId);
+
+        // Requester receives AlertStatusChanged both via alert group and direct user channel
+        Assert.Contains(fakeHub.SentMessages, m => m.UserId == $"alert-{created.AlertId}" && m.Method == "AlertStatusChanged");
+        Assert.Contains(fakeHub.SentMessages, m => m.UserId == requester.Id && m.Method == "AlertStatusChanged");
+    }
+
+    [Fact]
+    public async Task RequesterCancel_AfterMedicAccepts_NotifiesMedic_AndBlocksProgressUpdates()
+    {
+        var (provider, db, config, _) = TestHelpers.CreateTestServices();
+        var userManager = provider.GetRequiredService<UserManager<ApplicationUser>>();
+        var requester = await CreateUserAsync(userManager, "req-bc@test.com", "Requester BC", AppRoles.Requester);
+        var medic = await CreateUserAsync(userManager, "med-bc@test.com", "Medic BC", AppRoles.Medic);
+
+        var fakeHub = new SignalRDeliveryTests.FakeHubContext();
+        var fcm = new FcmNotificationService(db, NullLogger<FcmNotificationService>.Instance, config);
+        var notifier = new AlertNotifier(fcm, fakeHub, NullLogger<AlertNotifier>.Instance);
+        var lifecycle = new AlertLifecycleService(db, new MedicMatchingService(db), notifier);
+
+        var created = await lifecycle.CreateAlertAsync(requester.Id, 30.0444, 31.2357, "Breathing");
+        var (_, accepted, _, _) = await lifecycle.AcceptAlertAsync(created.AlertId, medic.Id);
+        Assert.True(accepted);
+
+        fakeHub.SentMessages.Clear();
+
+        // Requester cancels the alert after medic accepted
+        var (found, allowed, cancelled) = await lifecycle.CloseAndDeleteLocationAsync(
+            created.AlertId, requester.Id, AlertStatus.Cancelled, "Cancelled by requester");
+
+        Assert.True(found);
+        Assert.True(allowed);
+        Assert.Equal(AlertStatus.Cancelled, cancelled!.Status);
+
+        // Accepted medic is notified via both alert group and direct user channel
+        Assert.Contains(fakeHub.SentMessages, m => m.UserId == $"alert-{created.AlertId}" && m.Method == "AlertStatusChanged");
+        Assert.Contains(fakeHub.SentMessages, m => m.UserId == medic.Id && m.Method == "AlertStatusChanged");
+
+        // Subsequent medic progress buttons fail gracefully with BadRequest (never throw)
+        var controller = new AlertsController(lifecycle);
+        TestHelpers.SetUser(controller, medic.Id, medic.Email!, AppRoles.Medic);
+
+        var enRouteResult = await controller.MarkEnRoute(created.AlertId, CancellationToken.None);
+        Assert.IsType<BadRequestObjectResult>(enRouteResult.Result);
+
+        var arrivedResult = await controller.MarkArrived(created.AlertId, CancellationToken.None);
+        Assert.IsType<BadRequestObjectResult>(arrivedResult.Result);
+    }
+
     private static async Task<ApplicationUser> CreateUserAsync(
         UserManager<ApplicationUser> userManager,
         string email,

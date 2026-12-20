@@ -148,6 +148,71 @@ public class ConcurrencyAndTimingTests
         Assert.Equal(5, groupEvents.Count); // Notified, Accepted, EnRoute, Arrived, Closed
     }
 
+    [Fact]
+    public async Task MedicCancel_RedispatchesToReleasedAndNewMedics_AndExcludesCancellingAndDeclined()
+    {
+        var (provider, db, config, _) = TestHelpers.CreateTestServices();
+        var userManager = provider.GetRequiredService<UserManager<ApplicationUser>>();
+        var now = DateTime.UtcNow;
+
+        var requester = await CreateUserAsync(userManager, "req-rd@test.com", "Requester RD", AppRoles.Requester);
+        var m1 = await SeedAvailableMedicAsync(userManager, db, "rd1@test.com", "Medic 1", 30.0445, 31.2357, now);
+        var m2 = await SeedAvailableMedicAsync(userManager, db, "rd2@test.com", "Medic 2", 30.0446, 31.2357, now);
+        var m3 = await SeedAvailableMedicAsync(userManager, db, "rd3@test.com", "Medic 3", 30.0447, 31.2357, now);
+
+        var fakeHub = new SignalRDeliveryTests.FakeHubContext();
+        var fcm = new FcmNotificationService(db, NullLogger<FcmNotificationService>.Instance, config);
+        var notifier = new AlertNotifier(fcm, fakeHub, NullLogger<AlertNotifier>.Instance);
+        var lifecycle = new AlertLifecycleService(db, new MedicMatchingService(db), notifier);
+
+        var created = await lifecycle.CreateAlertAsync(requester.Id, 30.0444, 31.2357, "Unconscious");
+
+        // Medic 3 explicitly declines
+        await lifecycle.DeclineAlertAsync(created.AlertId, m3.Id);
+
+        // Medic 1 accepts -> Medic 2 is released
+        var (_, accepted1, _, _) = await lifecycle.AcceptAlertAsync(created.AlertId, m1.Id);
+        Assert.True(accepted1);
+        Assert.Empty(await lifecycle.GetIncomingAlertsForMedicAsync(m2.Id));
+
+        // Medic 4 becomes available nearby while Medic 1 was handling the alert
+        var m4 = await SeedAvailableMedicAsync(userManager, db, "rd4@test.com", "Medic 4", 30.0448, 31.2357, now);
+
+        fakeHub.SentMessages.Clear();
+
+        // Medic 1 cancels -> alert re-dispatches to Medic 2 (previously Released) and Medic 4 (new),
+        // but NOT Medic 1 (cancelled) and NOT Medic 3 (declined)
+        var (found, allowed, response) = await lifecycle.MedicCancelAlertAsync(created.AlertId, m1.Id, "Cannot make it");
+        Assert.True(found);
+        Assert.True(allowed);
+        Assert.Equal(AlertStatus.Notified, response!.Status);
+        Assert.Null(response.AcceptedMedicId);
+
+        var redispatchedIncoming = fakeHub.SentMessages
+            .Where(m => m.Method == "IncomingAlert")
+            .Select(m => m.UserId)
+            .ToList();
+
+        Assert.Contains(m2.Id, redispatchedIncoming);
+        Assert.Contains(m4.Id, redispatchedIncoming);
+        Assert.DoesNotContain(m1.Id, redispatchedIncoming);
+        Assert.DoesNotContain(m3.Id, redispatchedIncoming);
+
+        // Incoming alerts endpoint reflects the re-dispatch accurately
+        Assert.Single(await lifecycle.GetIncomingAlertsForMedicAsync(m2.Id));
+        Assert.Single(await lifecycle.GetIncomingAlertsForMedicAsync(m4.Id));
+        Assert.Empty(await lifecycle.GetIncomingAlertsForMedicAsync(m1.Id));
+        Assert.Empty(await lifecycle.GetIncomingAlertsForMedicAsync(m3.Id));
+
+        // Medic 2 can now accept the re-dispatched emergency and receive coordinates
+        var (_, accepted2, _, resp2) = await lifecycle.AcceptAlertAsync(created.AlertId, m2.Id);
+        Assert.True(accepted2);
+        Assert.Equal(AlertStatus.Accepted, resp2!.Status);
+        Assert.Equal(m2.Id, resp2.AcceptedMedicId);
+        Assert.Equal(30.0444, resp2.RequesterLat);
+        Assert.Equal(31.2357, resp2.RequesterLon);
+    }
+
     private static async Task<ApplicationUser> CreateUserAsync(
         UserManager<ApplicationUser> userManager, string email, string fullName, string role)
     {
