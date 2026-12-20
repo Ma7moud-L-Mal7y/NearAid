@@ -215,19 +215,19 @@ This repository is published for **portfolio review, academic evaluation, and co
       </a>
     </td>
     <td align="center" width="200">
-      <img src="https://ui-avatars.com/api/?name=Amr+Alnahrawy&size=120&background=C81E32&color=fff&rounded=true&bold=true" width="96" height="96" alt="Amr Sherif Alnahrawy" /><br />
-      <sub><b>Amr Sherif Alnahrawy</b></sub><br />
+      <a href="https://github.com/AmrElnahrawy">
+        <img src="https://github.com/AmrElnahrawy.png?size=120" width="96" height="96" alt="Amr Sherif Alnahrawy" style="border-radius: 50%;" /><br />
+        <sub><b>Amr Sherif Alnahrawy</b></sub>
+      </a><br />
       <sub>Software & Engineering</sub><br />
-      <img src="https://img.shields.io/badge/GitHub-AmrElnahrawy-64748B?style=flat-square&logo=github" alt="Amr GitHub" />
-    </td>
-    <td align="center" width="200">
-      <img src="https://ui-avatars.com/api/?name=Mostafa+Elmalhy&size=120&background=1E293B&color=fff&rounded=true&bold=true" width="96" height="96" alt="Mostafa Mohamed Elmalhy" /><br />
-      <sub><b>Mostafa Elmalhy</b></sub><br />
-      <sub>Graphic Design & Concept</sub><br />
-      <img src="https://img.shields.io/badge/GitHub-elmalhymostafa-glitch-64748B?style=flat-square&logo=github" alt="Mostafa GitHub" />
+      <a href="https://github.com/AmrElnahrawy">
+        <img src="https://img.shields.io/badge/GitHub-AmrElnahrawy-181717?style=flat-square&logo=github" alt="Amr GitHub" />
+      </a>
     </td>
   </tr>
 </table>
+
+<p><sub><b>Graphic Design &amp; Initial Concept/Layout:</b> Mostafa Mohamed Mossad Elmalhy</sub></p>
 
 <sub>Made with purpose to help save lives when minutes matter most.</sub>
 
