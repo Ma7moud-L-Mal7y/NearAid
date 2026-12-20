@@ -218,13 +218,13 @@ This repository is published for **portfolio review, academic evaluation, and co
       <img src="https://ui-avatars.com/api/?name=Amr+Alnahrawy&size=120&background=C81E32&color=fff&rounded=true&bold=true" width="96" height="96" alt="Amr Sherif Alnahrawy" /><br />
       <sub><b>Amr Sherif Alnahrawy</b></sub><br />
       <sub>Software & Engineering</sub><br />
-      <img src="https://img.shields.io/badge/GitHub-Add_Username-64748B?style=flat-square&logo=github" alt="Amr GitHub" />
+      <img src="https://img.shields.io/badge/GitHub-AmrElnahrawy-64748B?style=flat-square&logo=github" alt="Amr GitHub" />
     </td>
     <td align="center" width="200">
       <img src="https://ui-avatars.com/api/?name=Mostafa+Elmalhy&size=120&background=1E293B&color=fff&rounded=true&bold=true" width="96" height="96" alt="Mostafa Mohamed Elmalhy" /><br />
       <sub><b>Mostafa Elmalhy</b></sub><br />
       <sub>Graphic Design & Concept</sub><br />
-      <img src="https://img.shields.io/badge/GitHub-Add_Username-64748B?style=flat-square&logo=github" alt="Mostafa GitHub" />
+      <img src="https://img.shields.io/badge/GitHub-elmalhymostafa-glitch-64748B?style=flat-square&logo=github" alt="Mostafa GitHub" />
     </td>
   </tr>
 </table>
